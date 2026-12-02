@@ -46,7 +46,7 @@ async function identify(t){
   const url=cv.toDataURL('image/jpeg',.85);t.thumb=url;
   try{
     const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:mdl,max_tokens:180,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:url.split(',')[1]}},{type:'text',text:PROMPT}]}]})});
+      body:JSON.stringify({model:mdl,max_tokens:230,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:url.split(',')[1]}},{type:'text',text:PROMPT}]}]})});
     const j=await r.json().catch(()=>null);
     if(!r.ok)throw{status:r.status,msg:j?.error?.message||''};
     const res=parse((j?.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''));
@@ -60,20 +60,11 @@ async function identify(t){
     else{toast(s?'IA surchargée, nouvel essai dans un instant.':'Pas de connexion à l’IA.');if(t.tries<4)setTimeout(()=>{if(t.state==='error')t.state='new'},2500)}
   }finally{inflight--;aiChip()}
 }
-function plateOf(p){
-  if(typeof p!=='string')return null;
-  const s=p.toUpperCase().replace(/[^A-Z0-9]/g,'');
-  let m=s.match(/^([A-Z]{2})([0-9]{3})([A-Z]{2})$/);
-  if(m)return{txt:m[1]+'-'+m[2]+'-'+m[3],fr:true};
-  m=s.match(/^([0-9]{1,4})([A-Z]{1,3})([0-9]{2}|2A|2B|97[0-9])$/);
-  if(m)return{txt:m[1]+' '+m[2]+' '+m[3],fr:true};
-  return s.length>=4&&s.length<=10&&/[0-9]/.test(s)&&/[A-Z]/.test(s)?{txt:s,fr:false}:null;
-}
 function parse(s){
   const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)return{};
   let o;try{o=JSON.parse(s.slice(a,b+1))}catch{return{}}
   if(!o||typeof o!=='object')return{};
-  const plate=plateOf(o.plaque);
+  const plate=plateOf(o.plaque,o.pays_plaque,o.region_plaque);
   if(!o.marque)return{plate};
   const t=x=>String(x??'').trim().slice(0,50),oc=Array.isArray(o.occasion)?o.occasion.map(pos).filter(Boolean):[];
   return{plate,info:{marque:t(o.marque),modele:t(o.modele),generation:t(o.generation),annees:t(o.annees),neuf:pos(o.prix_neuf),
