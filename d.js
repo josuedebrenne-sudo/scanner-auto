@@ -48,7 +48,7 @@ function pvLinks(i){
 }
 function infoHtml(t){
   const P=t.plate,i=t.info,L=plateLink(P),A=(u,x)=>`<a class="b" href="${esc(u)}" target="_blank" rel="noopener">${esc(x)}</a>`;
-  const note=!P?'':L?.copy?'Sur la page qui s’ouvre, colle la plaque (elle est copiée automatiquement).':L?'Le bouton ouvre les données publiques du véhicule pour cette plaque.':'Pas de recherche publique par plaque connue pour ce pays : le bouton ouvre les infos du modèle reconnu par l’IA.';
+  const note=!P?'':P.cc==='FR'?'Le bouton ouvre directement la cote du modèle reconnu par l’IA.':L?'Le bouton ouvre les données publiques du véhicule pour cette plaque.':'Pas de recherche publique par plaque connue pour ce pays : le bouton ouvre les infos du modèle reconnu par l’IA.';
   return`${P?`<div class="plq"><span class="plt"><i>${esc(P.cc||'?')}</i><b>${esc(P.txt)}</b></span></div>`:'<p class="small">Plaque pas encore lue : approche-toi de l’avant ou de l’arrière du véhicule.</p>'}
   <div class="row"><button class="b pri" id="inf" type="button"${P||i?'':' disabled'}>Infos du véhicule</button></div>
   ${i?`<div class="row" style="margin-top:10px">${A(pvLinks(i).cote,'Cote du modèle')}${A(modelSearch(i),'Fiche du modèle')}</div>`:''}
