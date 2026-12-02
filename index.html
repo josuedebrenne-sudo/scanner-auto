@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0f12">
+<title>Scanner auto live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <video id="v" playsinline muted autoplay></video>
+  <canvas id="c" aria-label="Véhicules détectés"></canvas>
+  <header class="top"><b>Scanner auto</b><span class="chip" id="fps">— img/s</span><span class="chip" id="ai">IA prête</span></header>
+  <section class="intro" id="intro"><div>
+    <div class="plate" aria-hidden="true"><i>F</i><span><strong>Peugeot 208</strong><em>≈ 11 000 – 16 000 €</em></span></div>
+    <h1>Pointe, c'est scanné.</h1>
+    <p>Passe la caméra sur une voiture : elle est repérée en direct et l'IA affiche son modèle et son prix juste au-dessus. Touche une étiquette pour la fiche complète.</p>
+    <p id="st">Chargement du détecteur…</p>
+  </div></section>
+  <footer class="bar">
+    <button class="b" id="flip" type="button" aria-label="Changer de caméra"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><path d="M9 13a3 3 0 0 1 5-2.2M15 13a3 3 0 0 1-5 2.2"/><path d="M14 9v2h-2M10 17v-2h2"/></svg></button>
+    <button class="b pri" id="go" type="button">Démarrer</button>
+    <button class="b" id="set" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  </footer>
+  <section class="sheet" id="settings" hidden><div>
+    <h2>Réglages</h2>
+    <p class="small">L'identification du modèle et du prix passe par l'API Claude. Crée une clé sur <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (console.anthropic.com → API Keys).</p>
+    <label for="key">Clé API Anthropic</label>
+    <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
+    <p class="small">La clé reste sur ce téléphone et n'est envoyée qu'à api.anthropic.com. Ne publie jamais ce fichier avec ta clé écrite dedans.</p>
+    <label>Vitesse d'identification</label>
+    <label class="opt"><input type="radio" name="m" value="claude-haiku-5-5"> Rapide — Claude Haiku 5.5 (recommandé)</label>
+    <label class="opt"><input type="radio" name="m" value="claude-sonnet-5-5"> Précis — Claude Sonnet 5.5 (plus lent)</label>
+    <div class="row"><button class="b pri" id="save" type="button">Enregistrer</button><button class="b" id="close" type="button">Fermer</button></div>
+  </div></section>
+  <section class="sheet" id="detail" hidden><div id="detailIn"></div></section>
+  <div id="toast" role="status"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js" defer></script>
+<script src="a.js" defer></script>
+<script src="b.js" defer></script>
+<script src="c.js" defer></script>
+<script src="d.js" defer></script>
+</body>
+</html>
