@@ -8,7 +8,7 @@ const pos=x=>{let s=String(x??'').replace(/[^0-9.,]/g,'');if(/^[0-9]{1,3}([.,][0
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const store={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,x)=>{try{localStorage.setItem(k,x)}catch{}}};
 let key=store.get('sa_key'),mdl=store.get('sa_model')||'claude-haiku-5-5';
-let model=null,stream=null,running=false,facing='environment',tracks=[],grave=[],nextId=1,inflight=0,found=0,fps=0,lastT=0,wake=null,hits=[],toastT=0,keyBad=false,starting=false,loopId=0,cur=null;
+let model=null,stream=null,running=false,facing='environment',tracks=[],grave=[],nextId=1,inflight=0,found=0,fps=0,lastT=0,wake=null,hits=[],toastT=0,keyBad=false,starting=false,loopId=0,cur=null,gx=0,gy=0;
 
 const PROMPT=`Image recadrée d'un véhicule filmé dans la rue, en France, en ${new Date().getFullYear()}. Identifie précisément sa marque et son modèle, et lis sa plaque d'immatriculation si elle est visible.
 Réponds uniquement avec un objet JSON sur une ligne, sans autre texte, au format :
@@ -38,7 +38,7 @@ async function start(){
   catch(e){starting=false;setGo();toast(e?.name==='NotAllowedError'?'Accès à la caméra refusé : autorise-le dans les réglages du navigateur.':'Aucune caméra disponible.');return}
   stream=s;v.srcObject=s;await v.play().catch(()=>{});
   const vt=s.getVideoTracks()[0];if(vt)vt.onended=()=>{if(stream===s){stop();toast('La caméra a été coupée.')}};
-  starting=false;running=true;fps=0;lastT=0;$('#intro').hidden=true;setGo();
+  starting=false;running=true;fps=0;lastT=0;gx=gy=0;$('#intro').hidden=true;setGo();mStart();
   try{wake=await navigator.wakeLock?.request('screen')}catch{}
   if(stream!==s){wake?.release?.().catch(()=>{});wake=null;return}
   if(!key){openSettings();toast('Ajoute ta clé API pour afficher modèles et prix.')}
@@ -55,13 +55,13 @@ const setGo=()=>{const b=$('#go');b.textContent=starting?'Ouverture…':running?
 async function detectLoop(id){
   if(!running||id!==loopId)return;
   if(document.hidden||v.readyState<2||!v.videoWidth){setTimeout(()=>detectLoop(id),150);return}
-  let preds=[];
+  const g=[gx,gy];let preds=[];
   try{preds=await model.detect(v,12,0.4)}catch{}
   if(!running||id!==loopId)return;
   const now=performance.now();
   if(lastT)fps=fps?fps*.85+(1000/(now-lastT))*.15:1000/(now-lastT);
   lastT=now;
-  update(preds.filter(p=>VEH[p.class]),now);
+  update(preds.filter(p=>VEH[p.class]),now,g);
   schedule();
   requestAnimationFrame(()=>detectLoop(id));
 }
