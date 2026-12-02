@@ -1,5 +1,6 @@
 function iou(a,b){const x1=Math.max(a[0],b[0]),y1=Math.max(a[1],b[1]),x2=Math.min(a[0]+a[2],b[0]+b[2]),y2=Math.min(a[1]+a[3],b[1]+b[3]);const i=Math.max(0,x2-x1)*Math.max(0,y2-y1);return i/((a[2]*a[3]+b[2]*b[3]-i)||1)}
-function update(ds,now){
+function update(ds,now,g){
+  ds=ds.map(d=>({class:d.class,score:d.score,bbox:[d.bbox[0]-g[0],d.bbox[1]-g[1],d.bbox[2],d.bbox[3]]}));
   ds.sort((a,b)=>b.score-a.score);
   const keep=[];for(const d of ds)if(!keep.some(k=>iou(k.bbox,d.bbox)>.55))keep.push(d);
   const pairs=[];tracks.forEach((t,i)=>keep.forEach((d,j)=>{const o=iou(t.box,d.bbox);if(o>.2)pairs.push([o,i,j])}));
@@ -7,7 +8,7 @@ function update(ds,now){
   const ut=new Set(),ud=new Set();
   for(const[,i,j]of pairs){
     if(ut.has(i)||ud.has(j))continue;ut.add(i);ud.add(j);
-    const t=tracks[i],d=keep[j];t.box=t.box.map((x,k)=>x+(d.bbox[k]-x)*.65);t.hits++;t.miss=0;
+    const t=tracks[i],d=keep[j];t.box=smooth(t,d.bbox,now);t.hits++;t.miss=0;
     if(t.cls!==d.class&&d.score>.6)t.cls=d.class;
   }
   tracks.forEach((t,i)=>{if(!ut.has(i))t.miss++});
@@ -15,9 +16,9 @@ function update(ds,now){
   tracks=tracks.filter(t=>t.miss<=10);grave=grave.filter(t=>now-t.gone<2500);
   keep.forEach((d,j)=>{
     if(ud.has(j))return;
-    const g=grave.find(t=>iou(t.box,d.bbox)>.2);
-    if(g){grave.splice(grave.indexOf(g),1);g.box=d.bbox.slice();g.miss=0;g.hits++;tracks.push(g);return}
-    tracks.push({id:nextId++,box:d.bbox.slice(),cls:d.class,hits:1,miss:0,state:'new',info:null,tries:0,sentArea:0,thumb:''});
+    const o=grave.find(t=>iou(t.box,d.bbox)>.2);
+    if(o){grave.splice(grave.indexOf(o),1);o.f=null;o.box=smooth(o,d.bbox,now);o.miss=0;o.hits++;tracks.push(o);return}
+    const t={id:nextId++,box:null,f:null,born:now,cls:d.class,hits:1,miss:0,state:'new',info:null,tries:0,sentArea:0,thumb:''};t.box=smooth(t,d.bbox,now);tracks.push(t);
   });
 }
 
@@ -38,7 +39,7 @@ function schedule(){
 
 async function identify(t){
   t.state='pending';t.retry=false;t.tries++;t.sentArea=A(t);t.sentAt=performance.now();inflight++;aiChip();
-  const[x,y,w,h]=t.box,p=.08,vw=v.videoWidth,vh=v.videoHeight;
+  const[bx,by,w,h]=t.box,x=bx+gx,y=by+gy,p=.08,vw=v.videoWidth,vh=v.videoHeight;
   const sx=Math.max(0,x-w*p),sy=Math.max(0,y-h*p),sw=Math.min(vw,x+w*(1+p))-sx,sh=Math.min(vh,y+h*(1+p))-sy;
   const k=Math.min(1,CROP/Math.max(sw,sh)),cv=document.createElement('canvas');
   cv.width=Math.max(1,Math.round(sw*k));cv.height=Math.max(1,Math.round(sh*k));
