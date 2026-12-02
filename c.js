@@ -14,7 +14,7 @@ function draw(){
     const x=ox+t.box[0]*s,y=oy+t.box[1]*s,w=t.box[2]*s,h=t.box[3]*s;
     ctx.setLineDash([]);ctx.lineWidth=6;ctx.strokeStyle='rgba(255,255,255,.9)';rr(x,y,w,h,8);ctx.stroke();
     ctx.lineWidth=3;ctx.strokeStyle=t.info?'#1d3fbb':'#7d97ff';if(!t.info)ctx.setLineDash([10,7]);rr(x,y,w,h,8);ctx.stroke();ctx.setLineDash([]);
-    const[l1,l2]=lines(t),band=18,pad=10,PH=46,P=t.plate,bt=P?P.txt+'  ·  ParuVendu ›':'';
+    const[l1,l2]=lines(t),band=18,pad=10,PH=46,P=t.plate,bt=P?(flag(P.cc)+' '+P.txt).trim()+'  ·  Infos ›':'';
     ctx.font=F1;const w1=ctx.measureText(l1).width;ctx.font=F2;const w2=ctx.measureText(l2).width;
     const PW=Math.min(cw-16,Math.max(110,band+pad*2+Math.max(w1,w2)));
     ctx.font=F3;const BW=P?Math.min(cw-16,ctx.measureText(bt).width+30):0,TW=Math.max(PW,BW),TH=PH+(P?46:0);
@@ -35,3 +35,32 @@ function draw(){
   }
 }
 requestAnimationFrame(draw);
+const flag=cc=>cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(ch=>127397+ch.charCodeAt(0))):'';
+const PS={FR:['https://iautos.fr/cote-affinee',1],NL:['https://ovi.rdw.nl/default.aspx?kenteken={P}'],GB:['https://totalcarcheck.co.uk/FreeCheck?regno={P}'],
+  NO:['https://www.vegvesen.no/kjoretoy/kjop-og-salg/kjoretoyopplysninger/sjekk-kjoretoyopplysninger/?registreringsnummer={P}'],
+  SE:['https://minbilkoll.se/fordon/{P}'],US:['https://www.faxvin.com/license-plate-lookup/result?plate={P}&state={R}']};
+function plateLink(P){const s=P&&PS[P.cc];return s?{u:s[0].replace('{P}',encodeURIComponent(P.raw)).replace('{R}',encodeURIComponent(P.reg||'')),copy:!!s[1]}:null}
+const modelSearch=i=>'https://www.google.com/search?q='+encodeURIComponent([i.marque,i.modele,i.generation,'fiche technique'].filter(Boolean).join(' '));
+function openInfo(t){
+  const L=plateLink(t.plate);
+  if(L?.copy){navigator.clipboard?.writeText(t.plate.txt).catch(()=>{});toast('Plaque '+t.plate.txt+' copiée : colle-la dans le champ de la page.',6000)}
+  const u=L?.u||(t.info&&modelSearch(t.info));
+  if(u)window.open(u,'_blank','noopener');else showDetail(t);
+}
+const CCA={UK:'GB',F:'FR',D:'DE',E:'ES',I:'IT',P:'PT',S:'SE',N:'NO',B:'BE',A:'AT',L:'LU',FIN:'FI',IRL:'IE',USA:'US'};
+function plateOf(p,cc,reg){
+  if(typeof p!=='string')return null;
+  const raw=p.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(raw.length<2||raw.length>10)return null;
+  let c=String(cc||'').toUpperCase().replace(/[^A-Z]/g,'');c=CCA[c]||c;if(c.length!==2)c='';
+  const r=String(reg||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,3)||null;
+  if(!c||c==='FR'){
+    let m=raw.match(/^([A-Z]{2})([0-9]{3})([A-Z]{2})$/);
+    if(m)return{txt:m[1]+'-'+m[2]+'-'+m[3],raw,cc:'FR',reg:null,fr:true};
+    m=raw.match(/^([0-9]{1,4})([A-Z]{1,3})([0-9]{2}|2A|2B|97[0-9])$/);
+    if(m)return{txt:m[1]+' '+m[2]+' '+m[3],raw,cc:'FR',reg:null,fr:true};
+  }
+  if(!c&&!(/[0-9]/.test(raw)&&/[A-Z]/.test(raw)&&raw.length>=4))return null;
+  const txt=p.toUpperCase().replace(/[^A-Z0-9 -]/g,'').replace(/ +/g,' ').trim().slice(0,12);
+  return{txt:txt||raw,raw,cc:c||null,reg:r,fr:false};
+}
