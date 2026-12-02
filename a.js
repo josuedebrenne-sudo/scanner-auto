@@ -4,11 +4,11 @@ const VEH={car:'Voiture',truck:'Utilitaire',bus:'Bus',motorcycle:'Moto'};
 const API='https://api.anthropic.com/v1/messages',MAXPAR=3,CROP=640;
 const nf=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
 const r100=n=>Math.round(n/100)*100,eur=n=>nf.format(r100(n))+String.fromCharCode(160)+'€';
-const pos=x=>{const n=Number(x);return Number.isFinite(n)&&n>0?n:null};
+const pos=x=>{let s=String(x??'').replace(/[^0-9.,]/g,'');if(/^[0-9]{1,3}([.,][0-9]{3})+$/.test(s))s=s.replace(/[.,]/g,'');else s=s.replace(',','.');const n=s?Number(s):NaN;return Number.isFinite(n)&&n>0?n:null};
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const store={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,x)=>{try{localStorage.setItem(k,x)}catch{}}};
 let key=store.get('sa_key'),mdl=store.get('sa_model')||'claude-haiku-5-5';
-let model=null,stream=null,running=false,facing='environment',tracks=[],grave=[],nextId=1,inflight=0,found=0,fps=0,lastT=0,wake=null,hits=[],toastT=0,keyBad=false;
+let model=null,stream=null,running=false,facing='environment',tracks=[],grave=[],nextId=1,inflight=0,found=0,fps=0,lastT=0,wake=null,hits=[],toastT=0,keyBad=false,starting=false,loopId=0,cur=null;
 
 const PROMPT=`Image recadrée d'un véhicule filmé dans la rue, en France, en ${new Date().getFullYear()}. Identifie précisément sa marque et son modèle, et lis sa plaque d'immatriculation si elle est visible.
 Réponds uniquement avec un objet JSON sur une ligne, sans autre texte, au format :
@@ -16,7 +16,7 @@ Réponds uniquement avec un objet JSON sur une ligne, sans autre texte, au forma
 prix_neuf : prix catalogue en France, en euros, de la version la plus courante de cette génération. occasion : fourchette de prix d'occasion actuelle en France, en euros, selon l'âge apparent. modele : nom commercial de base tel que listé sur les sites d'annonces français (ex. Clio, 308 SW, Classe A, Série 3), sans la génération. confiance : haute, moyenne ou faible. Si le modèle exact est incertain, donne le plus probable avec "confiance":"faible". plaque : les caractères exacts de la plaque, quel que soit son pays, seulement si tous sont lisibles avec certitude, sinon null ; ne devine jamais un caractère. pays_plaque : pays d'immatriculation en code ISO à 2 lettres (FR, DE, GB, NL, ES, IT, US…), déduit des lettres de la bande bleue, du format, des couleurs ou du drapeau ; null si incertain. region_plaque : État ou province pour les plaques des États-Unis, du Canada ou d'Australie (ex. CA, TX, QC), sinon null. Si aucun véhicule n'est identifiable : {"marque":null,"plaque":null}`;
 
 function toast(t,ms=3500){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),ms)}
-const aiChip=()=>{const el=$('#ai');el.classList.toggle('on',inflight>0);el.textContent=!key?'IA : clé manquante':inflight?`IA : ${inflight} en cours`:`IA : ${found} identifié${found>1?'s':''}`};
+const aiChip=()=>{const el=$('#ai');el.classList.toggle('on',inflight>0);el.textContent=!key?'IA : clé manquante':keyBad?'IA : clé refusée':inflight?`IA : ${inflight} en cours`:`IA : ${found} identifié${found>1?'s':''}`};
 aiChip();
 
 const modelReady=(async()=>{
@@ -31,34 +31,38 @@ modelReady.then(m=>{model=m;$('#st').textContent='Détecteur prêt. Appuie sur D
 if(!isSecureContext)$('#st').textContent='Cette page doit être ouverte en HTTPS pour accéder à la caméra.';
 
 async function start(){
+  if(running||starting)return;
   if(!isSecureContext||!navigator.mediaDevices?.getUserMedia){toast('La caméra exige une page ouverte en HTTPS.');return}
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}}})}
-  catch(e){toast(e?.name==='NotAllowedError'?'Accès à la caméra refusé : autorise-le dans les réglages du navigateur.':'Aucune caméra disponible.');return}
-  v.srcObject=stream;await v.play().catch(()=>{});
-  running=true;fps=0;lastT=0;$('#intro').hidden=true;setGo();
+  starting=true;setGo();let s;
+  try{s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}}})}
+  catch(e){starting=false;setGo();toast(e?.name==='NotAllowedError'?'Accès à la caméra refusé : autorise-le dans les réglages du navigateur.':'Aucune caméra disponible.');return}
+  stream=s;v.srcObject=s;await v.play().catch(()=>{});
+  const vt=s.getVideoTracks()[0];if(vt)vt.onended=()=>{if(stream===s){stop();toast('La caméra a été coupée.')}};
+  starting=false;running=true;fps=0;lastT=0;$('#intro').hidden=true;setGo();
   try{wake=await navigator.wakeLock?.request('screen')}catch{}
+  if(stream!==s){wake?.release?.().catch(()=>{});wake=null;return}
   if(!key){openSettings();toast('Ajoute ta clé API pour afficher modèles et prix.')}
   try{model=model||await modelReady}catch{toast('Détecteur indisponible : vérifie ta connexion.');stop();return}
-  requestAnimationFrame(detectLoop);
+  if(stream===s)detectLoop(++loopId);
 }
 function stop(){
-  running=false;stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;
-  tracks=[];grave=[];wake?.release?.().catch(()=>{});wake=null;
-  $('#intro').hidden=false;$('#fps').textContent='— img/s';setGo();
+  running=false;starting=false;loopId++;stream?.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;
+  tracks=[];grave=[];found=0;cur=null;wake?.release?.().catch(()=>{});wake=null;
+  $('#intro').hidden=false;$('#detail').hidden=true;$('#fps').textContent='— img/s';setGo();aiChip();
 }
-const setGo=()=>{const b=$('#go');b.textContent=running?'Arrêter':'Démarrer';b.classList.toggle('pri',!running);b.classList.toggle('stop',running)};
+const setGo=()=>{const b=$('#go');b.textContent=starting?'Ouverture…':running?'Arrêter':'Démarrer';b.disabled=starting;b.classList.toggle('pri',!running);b.classList.toggle('stop',running)};
 
-async function detectLoop(){
-  if(!running)return;
-  if(document.hidden||v.readyState<2||!v.videoWidth){setTimeout(()=>requestAnimationFrame(detectLoop),150);return}
+async function detectLoop(id){
+  if(!running||id!==loopId)return;
+  if(document.hidden||v.readyState<2||!v.videoWidth){setTimeout(()=>detectLoop(id),150);return}
   let preds=[];
   try{preds=await model.detect(v,12,0.4)}catch{}
-  if(!running)return;
+  if(!running||id!==loopId)return;
   const now=performance.now();
   if(lastT)fps=fps?fps*.85+(1000/(now-lastT))*.15:1000/(now-lastT);
   lastT=now;
   update(preds.filter(p=>VEH[p.class]),now);
   schedule();
-  requestAnimationFrame(detectLoop);
+  requestAnimationFrame(()=>detectLoop(id));
 }
 setInterval(()=>{if(running&&fps)$('#fps').textContent=Math.round(fps)+' img/s'},500);
