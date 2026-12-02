@@ -14,31 +14,33 @@ $('#save').addEventListener('click',()=>{
 $('#close').addEventListener('click',()=>$('#settings').hidden=true);
 $('#set').addEventListener('click',()=>$('#settings').hidden?openSettings():$('#settings').hidden=true);
 $('#go').addEventListener('click',()=>running?stop():start());
-$('#flip').addEventListener('click',async()=>{facing=facing==='environment'?'user':'environment';if(running){stop();await start()}else toast(facing==='user'?'Caméra avant sélectionnée.':'Caméra arrière sélectionnée.')});
+$('#flip').addEventListener('click',async()=>{if(starting)return;facing=facing==='environment'?'user':'environment';if(running){stop();await start()}else toast(facing==='user'?'Caméra avant sélectionnée.':'Caméra arrière sélectionnée.')});
 
 function showDetail(t){
+  cur=t;
   const i=t.info,k=VEH[t.cls];
-  const sub=i?[i.generation&&(/^g[ée]n/i.test(i.generation)?i.generation:'Génération '+i.generation),i.annees,k].filter(Boolean).join(' · '):k;
+  const sub=i?[i.generation&&(/^g[ée]n/i.test(i.generation)?i.generation:'Génération '+i.generation),i.annees,k].filter(Boolean).join(' · '):'';
   const occ=i?.omin?(r100(i.omin)===r100(i.omax)?eur(i.omin):eur(i.omin)+' – '+eur(i.omax)):'—';
+  const nm=i?nameOf(i):lines(t)[0];
   const conf={haute:'●●● haute',moyenne:'●●○ moyenne',faible:'●○○ faible'};
-  $('#detailIn').innerHTML=`<div class="det">${t.thumb?`<img src="${esc(t.thumb)}" alt="">`:''}<div><h2>${esc(i?nameOf(i):lines(t)[0])}</h2><p class="small">${esc(sub)}</p></div></div>
+  $('#detailIn').innerHTML=`<div class="det">${t.thumb?`<img src="${esc(t.thumb)}" alt="">`:''}<div><h2${nm.length>22?' class=lg':''}>${esc(nm)}</h2><p class="small">${esc(sub)}</p></div></div>
   ${i?`<p class="small" style="margin-top:14px">Prix d'occasion estimé</p><p class="price">${esc(occ)}</p><dl><dt>Neuf (catalogue)</dt><dd>${i.neuf?esc('≈ '+eur(i.neuf)):'—'}</dd><dt>Confiance</dt><dd>${esc(conf[i.conf])}</dd></dl>`:`<p class="small" style="margin-top:14px">${esc(lines(t)[1])}</p>`}
   ${infoHtml(t)}
   <p class="small">Estimation de l'IA d'après l'image, pour le marché français : un ordre de grandeur, pas une cotation.</p>
   <div class="row"><button class="b pri" id="again" type="button">Ré-identifier</button><button class="b" id="dclose" type="button">Fermer</button></div>`;
-  $('#again').disabled=!tracks.includes(t)||!key;
+  $('#again').disabled=!tracks.includes(t)||!key||t.state==='pending';
   $('#again').onclick=()=>{t.state='new';t.tries=0;$('#detail').hidden=true;toast('Nouvelle identification lancée.')};
-  $('#dclose').onclick=()=>$('#detail').hidden=true;
+  $('#dclose').onclick=()=>{$('#detail').hidden=true;cur=null};
   $('#inf').onclick=()=>openInfo(t);
   $('#settings').hidden=true;$('#detail').hidden=false;
 }
 c.addEventListener('click',e=>{
   const rc=c.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;
-  const h=[...hits].reverse().find(h=>x>=h.x&&x<=h.x2&&y>=h.y&&y<=h.y2);
-  if(h?.pv)openInfo(h.t);else if(h)showDetail(h.t);else{$('#detail').hidden=true;$('#settings').hidden=true}
+  const In=h=>x>=h.x&&x<=h.x2&&y>=h.y&&y<=h.y2,h=hits.find(h=>h.pv&&In(h))||[...hits].reverse().find(In);
+  if(h?.pv)openInfo(h.t);else if(h)showDetail(h.t);else{$('#detail').hidden=true;$('#settings').hidden=true;cur=null}
 });
-document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&running&&!wake){try{wake=await navigator.wakeLock?.request('screen')}catch{}}else if(document.hidden)wake=null});
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('#detail').hidden=true;$('#settings').hidden=true}});
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&running)v.play().catch(()=>{});if(!document.hidden&&running&&!wake){try{wake=await navigator.wakeLock?.request('screen')}catch{}}else if(document.hidden)wake=null});
+addEventListener('keydown',e=>{if(e.key==='Escape'){cur=null;$('#detail').hidden=true;$('#settings').hidden=true}});
 const PV='https://www.paruvendu.fr/',BR={'mercedes-benz':'mercedes','mercedes-amg':'mercedes','vw':'volkswagen','ds-automobiles':'ds','range-rover':'land-rover'};
 function slug(s){s=[...String(s||'').toLowerCase().normalize('NFD')].filter(ch=>{const n=ch.charCodeAt(0);return n<768||n>879}).join('');return s.replace(/&/g,' ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
 function pvLinks(i){
