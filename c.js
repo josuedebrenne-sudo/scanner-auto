@@ -14,7 +14,7 @@ function draw(){
     const x=ox+t.box[0]*s,y=oy+t.box[1]*s,w=t.box[2]*s,h=t.box[3]*s;
     ctx.setLineDash([]);ctx.lineWidth=6;ctx.strokeStyle='rgba(255,255,255,.9)';rr(x,y,w,h,8);ctx.stroke();
     ctx.lineWidth=3;ctx.strokeStyle=t.info?'#1d3fbb':'#7d97ff';if(!t.info)ctx.setLineDash([10,7]);rr(x,y,w,h,8);ctx.stroke();ctx.setLineDash([]);
-    const[l1,l2]=lines(t),band=18,pad=10,PH=46,P=t.plate,bt=P?P.txt+'  ·  Fiche ›':'';
+    const[l1,l2]=lines(t),band=18,pad=10,PH=46,P=t.plate,bt=P?P.txt+'  ·  ParuVendu ›':'';
     ctx.font=F1;const w1=ctx.measureText(l1).width;ctx.font=F2;const w2=ctx.measureText(l2).width;
     const PW=Math.min(cw-16,Math.max(110,band+pad*2+Math.max(w1,w2)));
     ctx.font=F3;const BW=P?Math.min(cw-16,ctx.measureText(bt).width+30):0,TW=Math.max(PW,BW),TH=PH+(P?46:0);
@@ -28,9 +28,10 @@ function draw(){
     ctx.textAlign='left';const mx=PW-band-pad*2;
     ctx.fillStyle='#111';ctx.font=F1;ctx.fillText(clip(l1,mx),px+band+pad,py+20);
     ctx.fillStyle=t.info?'#b3141a':'#4a525c';ctx.font=F2;ctx.fillText(clip(l2,mx),px+band+pad,py+38);
-    if(P){const by=py+PH+6;ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=12;ctx.shadowOffsetY=3;ctx.fillStyle='#1d3fbb';rr(px,by,BW,40,20);ctx.fill();ctx.restore();
+    if(P){const by=py+PH+6;ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=12;ctx.shadowOffsetY=3;ctx.fillStyle='#d71920';rr(px,by,BW,40,20);ctx.fill();ctx.restore();
       ctx.lineWidth=2;ctx.strokeStyle='#fff';rr(px,by,BW,40,20);ctx.stroke();ctx.fillStyle='#fff';ctx.font=F3;ctx.fillText(clip(bt,BW-30),px+15,by+26)}
     hits.push({x:Math.min(px,x),y:Math.min(py,y),x2:Math.max(px+TW,x+w),y2:Math.max(py+TH,y+h),t});
+    if(P){const by=py+PH+6;hits.push({x:px,y:by,x2:px+BW,y2:by+40,t,pv:true})}
   }
 }
 requestAnimationFrame(draw);
