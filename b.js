@@ -26,7 +26,7 @@ const A=t=>t.box[2]*t.box[3];
 function want(t,now){
   if(t.state==='new')return true;
   if((t.state!=='done'&&t.state!=='none')||t.tries>=3)return false;
-  return(!t.plate&&now-t.sentAt>2500)||(t.info?.conf==='faible'&&A(t)>t.sentArea*1.8);
+  return((!t.plate||!t.info)&&now-t.sentAt>2500)||(t.info?.conf==='faible'&&A(t)>t.sentArea*1.8);
 }
 function schedule(){
   if(!key||keyBad)return;
@@ -37,7 +37,7 @@ function schedule(){
 }
 
 async function identify(t){
-  t.state='pending';t.tries++;t.sentArea=A(t);t.sentAt=performance.now();inflight++;aiChip();
+  t.state='pending';t.retry=false;t.tries++;t.sentArea=A(t);t.sentAt=performance.now();inflight++;aiChip();
   const[x,y,w,h]=t.box,p=.08,vw=v.videoWidth,vh=v.videoHeight;
   const sx=Math.max(0,x-w*p),sy=Math.max(0,y-h*p),sw=Math.min(vw,x+w*(1+p))-sx,sh=Math.min(vh,y+h*(1+p))-sy;
   const k=Math.min(1,CROP/Math.max(sw,sh)),cv=document.createElement('canvas');
@@ -57,8 +57,8 @@ async function identify(t){
     const s=e?.status;t.state='error';
     if(s===401||s===403){keyBad=true;toast('Clé API refusée : vérifie-la dans les réglages.');openSettings()}
     else if(s===404||s===400)toast('Erreur API : '+String(e.msg||s).slice(0,140),5000);
-    else{toast(s?'IA surchargée, nouvel essai dans un instant.':'Pas de connexion à l’IA.');if(t.tries<4)setTimeout(()=>{if(t.state==='error')t.state='new'},2500)}
-  }finally{inflight--;aiChip()}
+    else{toast(s?'IA surchargée, nouvel essai dans un instant.':'Pas de connexion à l’IA.');if(t.tries<4){t.retry=true;setTimeout(()=>{if(t.state==='error')t.state='new'},2500)}}
+  }finally{inflight--;aiChip();if(cur===t&&!$('#detail').hidden)showDetail(t)}
 }
 function parse(s){
   const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)return{};
@@ -68,8 +68,9 @@ function parse(s){
   if(!o.marque)return{plate};
   const t=x=>String(x??'').trim().slice(0,50),oc=Array.isArray(o.occasion)?o.occasion.map(pos).filter(Boolean):[];
   return{plate,info:{marque:t(o.marque),modele:t(o.modele),generation:t(o.generation),annees:t(o.annees),neuf:pos(o.prix_neuf),
-    omin:oc.length?Math.min(...oc):null,omax:oc.length?Math.max(...oc):null,conf:['haute','moyenne','faible'].includes(o.confiance)?o.confiance:'moyenne'}};
+    omin:oc.length?Math.min(...oc):null,omax:oc.length?Math.max(...oc):null,conf:cf(o.confiance)}};
 }
+const cf=x=>{x=String(x||'').toLowerCase();return['haute','moyenne','faible'].includes(x)?x:'moyenne'};
 const nameOf=i=>[i.marque,i.modele].filter(Boolean).join(' ');
 const priceOf=i=>i.omin?(r100(i.omin)===r100(i.omax)?'≈ '+eur(i.omin):`≈ ${nf.format(r100(i.omin))} – ${eur(i.omax)}`):i.neuf?'Neuf ≈ '+eur(i.neuf):'Prix inconnu';
 function lines(t){
@@ -77,7 +78,7 @@ function lines(t){
   const k=VEH[t.cls];
   if(!key)return[k,'Clé API manquante'];
   if(t.state==='pending')return['Identification…',k];
-  if(t.state==='error')return[k,keyBad?'Clé API refusée':'Nouvel essai…'];
-  if(t.state==='none')return['Véhicule','non identifié'];
+  if(t.state==='error')return[k,keyBad?'Clé API refusée':t.retry?'Nouvel essai…':'IA indisponible'];
+  if(t.state==='none'||t.state==='done')return[k,'Modèle non reconnu'];
   return near(t)?[k,'Analyse…']:[k,'Rapproche-toi'];
 }
