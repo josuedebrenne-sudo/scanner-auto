@@ -23,18 +23,19 @@ function showDetail(t){
   const conf={haute:'●●● haute',moyenne:'●●○ moyenne',faible:'●○○ faible'};
   $('#detailIn').innerHTML=`<div class="det">${t.thumb?`<img src="${esc(t.thumb)}" alt="">`:''}<div><h2>${esc(i?nameOf(i):lines(t)[0])}</h2><p class="small">${esc(sub)}</p></div></div>
   ${i?`<p class="small" style="margin-top:14px">Prix d'occasion estimé</p><p class="price">${esc(occ)}</p><dl><dt>Neuf (catalogue)</dt><dd>${i.neuf?esc('≈ '+eur(i.neuf)):'—'}</dd><dt>Confiance</dt><dd>${esc(conf[i.conf])}</dd></dl>`:`<p class="small" style="margin-top:14px">${esc(lines(t)[1])}</p>`}
-  ${pvHtml(t)}
+  ${infoHtml(t)}
   <p class="small">Estimation de l'IA d'après l'image, pour le marché français : un ordre de grandeur, pas une cotation.</p>
   <div class="row"><button class="b pri" id="again" type="button">Ré-identifier</button><button class="b" id="dclose" type="button">Fermer</button></div>`;
   $('#again').disabled=!tracks.includes(t)||!key;
   $('#again').onclick=()=>{t.state='new';t.tries=0;$('#detail').hidden=true;toast('Nouvelle identification lancée.')};
   $('#dclose').onclick=()=>$('#detail').hidden=true;
+  $('#inf').onclick=()=>openInfo(t);
   $('#settings').hidden=true;$('#detail').hidden=false;
 }
 c.addEventListener('click',e=>{
   const rc=c.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;
   const h=[...hits].reverse().find(h=>x>=h.x&&x<=h.x2&&y>=h.y&&y<=h.y2);
-  if(h?.pv)window.open(pvLinks(h.t.info).cote,'_blank','noopener');else if(h)showDetail(h.t);else{$('#detail').hidden=true;$('#settings').hidden=true}
+  if(h?.pv)openInfo(h.t);else if(h)showDetail(h.t);else{$('#detail').hidden=true;$('#settings').hidden=true}
 });
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&running&&!wake){try{wake=await navigator.wakeLock?.request('screen')}catch{}}else if(document.hidden)wake=null});
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('#detail').hidden=true;$('#settings').hidden=true}});
@@ -45,10 +46,11 @@ function pvLinks(i){
   if(!B)return{cote:PV+'cote-auto-gratuite/'};
   return{cote:PV+'cote-auto-gratuite/'+B+'/'+(m?m+'/':''),ann:PV+'a/voiture-occasion/'+B+'/'+(m?m+'/':''),marque:m?PV+'cote-auto-gratuite/'+B+'/':null};
 }
-function pvHtml(t){
-  const P=t.plate,i=t.info,L=pvLinks(i),A=(u,x,pri)=>`<a class="b${pri?' pri':''}" href="${esc(u)}" target="_blank" rel="noopener">${esc(x)}</a>`;
-  return`${P?`<div class="plq"><span class="plt"><i>${P.fr?'F':''}</i><b>${esc(P.txt)}</b></span></div>`:'<p class="small">Plaque pas encore lue : approche-toi de l’avant ou de l’arrière du véhicule.</p>'}
-  <div class="row">${A(L.cote,i?'Cote ParuVendu':'Cote auto ParuVendu',1)}${L.ann?A(L.ann,'Annonces ParuVendu'):''}</div>
-  ${L.marque?`<div class="row" style="margin-top:10px">${A(L.marque,'Toutes les '+i.marque)}</div>`:''}
-  <p class="small">${i?'ParuVendu ne cherche pas par plaque : le lien ouvre la cote du modèle reconnu par l’IA. Page introuvable ? Passe par « Toutes les '+esc(i.marque)+' ».':'Modèle pas encore reconnu : le lien ouvre la cote auto ParuVendu.'}</p>`;
+function infoHtml(t){
+  const P=t.plate,i=t.info,L=plateLink(P),A=(u,x)=>`<a class="b" href="${esc(u)}" target="_blank" rel="noopener">${esc(x)}</a>`;
+  const note=!P?'':L?.copy?'Sur la page qui s’ouvre, colle la plaque (elle est copiée automatiquement).':L?'Le bouton ouvre les données publiques du véhicule pour cette plaque.':'Pas de recherche publique par plaque connue pour ce pays : le bouton ouvre les infos du modèle reconnu par l’IA.';
+  return`${P?`<div class="plq"><span class="plt"><i>${esc(P.cc||'?')}</i><b>${esc(P.txt)}</b></span></div>`:'<p class="small">Plaque pas encore lue : approche-toi de l’avant ou de l’arrière du véhicule.</p>'}
+  <div class="row"><button class="b pri" id="inf" type="button"${P||i?'':' disabled'}>Infos du véhicule</button></div>
+  ${i?`<div class="row" style="margin-top:10px">${A(pvLinks(i).cote,'Cote du modèle')}${A(modelSearch(i),'Fiche du modèle')}</div>`:''}
+  ${note?`<p class="small">${note}</p>`:''}`;
 }
