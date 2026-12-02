@@ -1,19 +1,19 @@
 const $=s=>document.querySelector(s);
 const v=$('#v'),c=$('#c'),ctx=c.getContext('2d');
 const VEH={car:'Voiture',truck:'Utilitaire',bus:'Bus',motorcycle:'Moto'};
-const API='https://api.anthropic.com/v1/messages',MAXPAR=3,CROP=448;
+const API='https://api.anthropic.com/v1/messages',MAXPAR=3,CROP=640;
 const nf=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
-const r100=n=>Math.round(n/100)*100,eur=n=>nf.format(r100(n))+' €';
+const r100=n=>Math.round(n/100)*100,eur=n=>nf.format(r100(n))+String.fromCharCode(160)+'€';
 const pos=x=>{const n=Number(x);return Number.isFinite(n)&&n>0?n:null};
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const store={get:k=>{try{return localStorage.getItem(k)||''}catch{return''}},set:(k,x)=>{try{localStorage.setItem(k,x)}catch{}}};
 let key=store.get('sa_key'),mdl=store.get('sa_model')||'claude-haiku-5-5';
 let model=null,stream=null,running=false,facing='environment',tracks=[],grave=[],nextId=1,inflight=0,found=0,fps=0,lastT=0,wake=null,hits=[],toastT=0,keyBad=false;
 
-const PROMPT=`Image recadrée d'un véhicule filmé dans la rue, en France, en ${new Date().getFullYear()}. Identifie précisément sa marque et son modèle.
+const PROMPT=`Image recadrée d'un véhicule filmé dans la rue, en France, en ${new Date().getFullYear()}. Identifie précisément sa marque et son modèle, et lis sa plaque d'immatriculation si elle est visible.
 Réponds uniquement avec un objet JSON sur une ligne, sans autre texte, au format :
-{"marque":"Renault","modele":"Clio","generation":"V","annees":"2019-2023","prix_neuf":19000,"occasion":[10000,15000],"confiance":"haute"}
-prix_neuf : prix catalogue en France, en euros, de la version la plus courante de cette génération. occasion : fourchette de prix d'occasion actuelle en France, en euros, selon l'âge apparent. confiance : haute, moyenne ou faible. Si le modèle exact est incertain, donne le plus probable avec "confiance":"faible". Si aucun véhicule n'est identifiable : {"marque":null}`;
+{"marque":"Renault","modele":"Clio","generation":"V","annees":"2019-2023","prix_neuf":19000,"occasion":[10000,15000],"confiance":"haute","plaque":"AB-123-CD"}
+prix_neuf : prix catalogue en France, en euros, de la version la plus courante de cette génération. occasion : fourchette de prix d'occasion actuelle en France, en euros, selon l'âge apparent. confiance : haute, moyenne ou faible. Si le modèle exact est incertain, donne le plus probable avec "confiance":"faible". plaque : les caractères exacts de la plaque seulement si tous sont lisibles avec certitude, sinon null ; ne devine jamais un caractère. Si aucun véhicule n'est identifiable : {"marque":null,"plaque":null}`;
 
 function toast(t,ms=3500){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),ms)}
 const aiChip=()=>{const el=$('#ai');el.classList.toggle('on',inflight>0);el.textContent=!key?'IA : clé manquante':inflight?`IA : ${inflight} en cours`:`IA : ${found} identifié${found>1?'s':''}`};
