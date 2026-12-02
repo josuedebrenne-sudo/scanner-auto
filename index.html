@@ -8,13 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div id="app">
   <video id="v" playsinline muted autoplay></video>
   <canvas id="c" aria-label="Véhicules détectés"></canvas>
-  <header class="top"><b>Scanner auto</b><span class="chip" id="fps">— img/s</span><span class="chip" id="ai">IA prête</span></header>
+  <header class="top"><b>Scanner auto</b><span class="chip" id="fps">— img/s</span><span class="chip" id="ai">IA</span></header>
   <section class="intro" id="intro"><div>
     <div class="plate" aria-hidden="true"><i>F</i><span><strong>Peugeot 208</strong><em>≈ 11 000 – 16 000 €</em></span></div>
     <h1>Pointe, c'est scanné.</h1>
@@ -31,7 +31,7 @@
     <p class="small">L'identification du modèle et du prix passe par l'API Claude. Crée une clé sur <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (console.anthropic.com → API Keys).</p>
     <label for="key">Clé API Anthropic</label>
     <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
-    <p class="small">La clé reste sur ce téléphone et n'est envoyée qu'à api.anthropic.com. Ne publie jamais ce fichier avec ta clé écrite dedans.</p>
+    <p class="small">La clé est enregistrée uniquement dans ce navigateur et n'est envoyée qu'à api.anthropic.com.</p>
     <label>Vitesse d'identification</label>
     <label class="opt"><input type="radio" name="m" value="claude-haiku-5-5"> Rapide — Claude Haiku 5.5 (recommandé)</label>
     <label class="opt"><input type="radio" name="m" value="claude-sonnet-5-5"> Précis — Claude Sonnet 5.5 (plus lent)</label>
@@ -42,9 +42,10 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js" defer></script>
-<script src="a.js" defer></script>
-<script src="b.js" defer></script>
-<script src="c.js" defer></script>
-<script src="d.js" defer></script>
+<script src="a.js?v=9" defer></script>
+<script src="b.js?v=9" defer></script>
+<script src="e.js?v=9" defer></script>
+<script src="c.js?v=9" defer></script>
+<script src="d.js?v=9" defer></script>
 </body>
 </html>
