@@ -23,26 +23,32 @@ function showDetail(t){
   const conf={haute:'●●● haute',moyenne:'●●○ moyenne',faible:'●○○ faible'};
   $('#detailIn').innerHTML=`<div class="det">${t.thumb?`<img src="${esc(t.thumb)}" alt="">`:''}<div><h2>${esc(i?nameOf(i):lines(t)[0])}</h2><p class="small">${esc(sub)}</p></div></div>
   ${i?`<p class="small" style="margin-top:14px">Prix d'occasion estimé</p><p class="price">${esc(occ)}</p><dl><dt>Neuf (catalogue)</dt><dd>${i.neuf?esc('≈ '+eur(i.neuf)):'—'}</dd><dt>Confiance</dt><dd>${esc(conf[i.conf])}</dd></dl>`:`<p class="small" style="margin-top:14px">${esc(lines(t)[1])}</p>`}
-  ${plateHtml(t.plate)}
+  ${pvHtml(t)}
   <p class="small">Estimation de l'IA d'après l'image, pour le marché français : un ordre de grandeur, pas une cotation.</p>
   <div class="row"><button class="b pri" id="again" type="button">Ré-identifier</button><button class="b" id="dclose" type="button">Fermer</button></div>`;
   $('#again').disabled=!tracks.includes(t)||!key;
   $('#again').onclick=()=>{t.state='new';t.tries=0;$('#detail').hidden=true;toast('Nouvelle identification lancée.')};
   $('#dclose').onclick=()=>$('#detail').hidden=true;
-  for(const a of document.querySelectorAll('#detailIn a.pl'))a.addEventListener('click',()=>{navigator.clipboard?.writeText(t.plate.txt).then(()=>toast('Plaque '+t.plate.txt+' copiée : colle-la sur le site.'),()=>{})});
   $('#settings').hidden=true;$('#detail').hidden=false;
 }
 c.addEventListener('click',e=>{
   const rc=c.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;
   const h=[...hits].reverse().find(h=>x>=h.x&&x<=h.x2&&y>=h.y&&y<=h.y2);
-  if(h)showDetail(h.t);else{$('#detail').hidden=true;$('#settings').hidden=true}
+  if(h?.pv)window.open(pvLinks(h.t.info).cote,'_blank','noopener');else if(h)showDetail(h.t);else{$('#detail').hidden=true;$('#settings').hidden=true}
 });
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&running&&!wake){try{wake=await navigator.wakeLock?.request('screen')}catch{}}else if(document.hidden)wake=null});
 addEventListener('keydown',e=>{if(e.key==='Escape'){$('#detail').hidden=true;$('#settings').hidden=true}});
-const FICHE='https://www.paruvendu.fr/fiches-techniques-auto/',HV='https://histovec.interieur.gouv.fr/histovec/acheteur';
-function plateHtml(P){
-  if(!P)return'<p class="small">Plaque pas encore lue : approche-toi de l’avant ou de l’arrière du véhicule.</p>';
-  return`<div class="plq"><span class="plt"><i>${P.fr?'F':''}</i><b>${esc(P.txt)}</b></span></div>
-  <div class="row"><a class="b pri pl" href="${FICHE}" target="_blank" rel="noopener">Fiche technique</a>${P.fr?`<a class="b pl" href="${HV}" target="_blank" rel="noopener">HistoVec</a>`:''}</div>
-  <p class="small">La plaque est copiée quand tu ouvres un lien : colle-la sur le site. ${P.fr?'Sur HistoVec, l’historique n’est visible que si le propriétaire génère le rapport et te le partage.':'Plaque étrangère : HistoVec ne couvre que les véhicules immatriculés en France.'}</p>`;
+const PV='https://www.paruvendu.fr/',BR={'mercedes-benz':'mercedes','mercedes-amg':'mercedes','vw':'volkswagen','ds-automobiles':'ds','range-rover':'land-rover'};
+function slug(s){s=[...String(s||'').toLowerCase().normalize('NFD')].filter(ch=>{const n=ch.charCodeAt(0);return n<768||n>879}).join('');return s.replace(/&/g,' ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
+function pvLinks(i){
+  const b=i&&slug(i.marque),B=b&&(BR[b]||b),m=B&&slug(i.modele);
+  if(!B)return{cote:PV+'cote-auto-gratuite/'};
+  return{cote:PV+'cote-auto-gratuite/'+B+'/'+(m?m+'/':''),ann:PV+'a/voiture-occasion/'+B+'/'+(m?m+'/':''),marque:m?PV+'cote-auto-gratuite/'+B+'/':null};
+}
+function pvHtml(t){
+  const P=t.plate,i=t.info,L=pvLinks(i),A=(u,x,pri)=>`<a class="b${pri?' pri':''}" href="${esc(u)}" target="_blank" rel="noopener">${esc(x)}</a>`;
+  return`${P?`<div class="plq"><span class="plt"><i>${P.fr?'F':''}</i><b>${esc(P.txt)}</b></span></div>`:'<p class="small">Plaque pas encore lue : approche-toi de l’avant ou de l’arrière du véhicule.</p>'}
+  <div class="row">${A(L.cote,i?'Cote ParuVendu':'Cote auto ParuVendu',1)}${L.ann?A(L.ann,'Annonces ParuVendu'):''}</div>
+  ${L.marque?`<div class="row" style="margin-top:10px">${A(L.marque,'Toutes les '+i.marque)}</div>`:''}
+  <p class="small">${i?'ParuVendu ne cherche pas par plaque : le lien ouvre la cote du modèle reconnu par l’IA. Page introuvable ? Passe par « Toutes les '+esc(i.marque)+' ».':'Modèle pas encore reconnu : le lien ouvre la cote auto ParuVendu.'}</p>`;
 }
