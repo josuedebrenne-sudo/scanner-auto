@@ -36,17 +36,13 @@ function draw(){
 }
 requestAnimationFrame(draw);
 const flag=cc=>cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(ch=>127397+ch.charCodeAt(0))):'';
-const PS={FR:['https://iautos.fr/cote-affinee',1],NL:['https://ovi.rdw.nl/default.aspx?kenteken={P}'],GB:['https://totalcarcheck.co.uk/FreeCheck?regno={P}'],
+const PS={NL:['https://ovi.rdw.nl/default.aspx?kenteken={P}'],GB:['https://totalcarcheck.co.uk/FreeCheck?regno={P}'],
   NO:['https://www.vegvesen.no/kjoretoy/kjop-og-salg/kjoretoyopplysninger/sjekk-kjoretoyopplysninger/?registreringsnummer={P}'],
   SE:['https://minbilkoll.se/fordon/{P}'],US:['https://www.faxvin.com/license-plate-lookup/result?plate={P}&state={R}']};
-function plateLink(P){const s=P&&PS[P.cc];return s?{u:s[0].replace('{P}',encodeURIComponent(P.raw)).replace('{R}',encodeURIComponent(P.reg||'')),copy:!!s[1]}:null}
+function plateLink(P){const s=P&&PS[P.cc];return s?{u:s[0].replace('{P}',encodeURIComponent(P.raw)).replace('{R}',encodeURIComponent(P.reg||''))}:null}
 const modelSearch=i=>'https://www.google.com/search?q='+encodeURIComponent([i.marque,i.modele,i.generation,'fiche technique'].filter(Boolean).join(' '));
-function openInfo(t){
-  const L=plateLink(t.plate);
-  if(L?.copy){navigator.clipboard?.writeText(t.plate.txt).catch(()=>{});toast('Plaque '+t.plate.txt+' copiée : colle-la dans le champ de la page.',6000)}
-  const u=L?.u||(t.info&&modelSearch(t.info));
-  if(u)window.open(u,'_blank','noopener');else showDetail(t);
-}
+function infoUrl(t){const P=t.plate,i=t.info;if(P?.cc==='FR'||(!P&&i))return pvLinks(i).cote;const L=plateLink(P);return L?L.u:i?modelSearch(i):null}
+function openInfo(t){const u=infoUrl(t);if(u)window.open(u,'_blank','noopener');else showDetail(t)}
 const CCA={UK:'GB',F:'FR',D:'DE',E:'ES',I:'IT',P:'PT',S:'SE',N:'NO',B:'BE',A:'AT',L:'LU',FIN:'FI',IRL:'IE',USA:'US'};
 function plateOf(p,cc,reg){
   if(typeof p!=='string')return null;
