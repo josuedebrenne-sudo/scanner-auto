@@ -53,3 +53,8 @@ dt{color:var(--mute)}dd{margin:0;text-align:right;font-weight:600;white-space:no
 #toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 56px);transform:translateX(-50%);max-width:min(92vw,480px);background:#fff;color:#111;border-radius:12px;padding:10px 14px;font-weight:600;box-shadow:0 10px 30px #0009;z-index:9;transition:opacity .25s;opacity:0;pointer-events:none}
 #toast.show{opacity:1}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+a.b{text-decoration:none;text-align:center;font:600 16px Barlow,sans-serif;line-height:1.2}
+.plq{margin:16px 0 0}
+.plt{display:inline-flex;background:#fff;color:#111;border:2px solid #111;border-radius:7px;overflow:hidden}
+.plt i{background:var(--blue);color:#fff;font:700 13px "Barlow Condensed",sans-serif;font-style:normal;padding:0 7px;display:grid;place-items:center}
+.plt b{font:700 26px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;padding:8px 14px}
