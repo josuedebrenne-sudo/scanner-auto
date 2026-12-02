@@ -1,0 +1,39 @@
+function openSettings(){
+  $('#detail').hidden=true;$('#key').value=key;
+  for(const r of document.querySelectorAll('input[name=m]'))r.checked=r.value===mdl;
+  $('#settings').hidden=false;
+}
+$('#save').addEventListener('click',()=>{
+  const k=$('#key').value.trim();
+  if(k&&!k.startsWith('sk-ant-')){toast('Cette clé ne ressemble pas à une clé Anthropic (sk-ant-…).');return}
+  key=k;keyBad=false;mdl=document.querySelector('input[name=m]:checked')?.value||mdl;
+  store.set('sa_key',key);store.set('sa_model',mdl);
+  for(const t of tracks)if(t.state==='error')t.state='new';
+  $('#settings').hidden=true;aiChip();toast(key?'Réglages enregistrés.':'Clé effacée.');
+});
+$('#close').addEventListener('click',()=>$('#settings').hidden=true);
+$('#set').addEventListener('click',()=>$('#settings').hidden?openSettings():$('#settings').hidden=true);
+$('#go').addEventListener('click',()=>running?stop():start());
+$('#flip').addEventListener('click',async()=>{facing=facing==='environment'?'user':'environment';if(running){stop();await start()}else toast(facing==='user'?'Caméra avant sélectionnée.':'Caméra arrière sélectionnée.')});
+
+function showDetail(t){
+  const i=t.info,k=VEH[t.cls];
+  const sub=i?[i.generation&&(/^g[ée]n/i.test(i.generation)?i.generation:'Génération '+i.generation),i.annees,k].filter(Boolean).join(' · '):k;
+  const occ=i?.omin?(r100(i.omin)===r100(i.omax)?eur(i.omin):eur(i.omin)+' – '+eur(i.omax)):'—';
+  const conf={haute:'●●● haute',moyenne:'●●○ moyenne',faible:'●○○ faible'};
+  $('#detailIn').innerHTML=`<div class="det">${t.thumb?`<img src="${esc(t.thumb)}" alt="">`:''}<div><h2>${esc(i?nameOf(i):lines(t)[0])}</h2><p class="small">${esc(sub)}</p></div></div>
+  ${i?`<p class="small" style="margin-top:14px">Prix d'occasion estimé</p><p class="price">${esc(occ)}</p><dl><dt>Neuf (catalogue)</dt><dd>${i.neuf?esc('≈ '+eur(i.neuf)):'—'}</dd><dt>Confiance</dt><dd>${esc(conf[i.conf])}</dd></dl>`:`<p class="small" style="margin-top:14px">${esc(lines(t)[1])}</p>`}
+  <p class="small">Estimation de l'IA d'après l'image, pour le marché français : un ordre de grandeur, pas une cotation.</p>
+  <div class="row"><button class="b pri" id="again" type="button">Ré-identifier</button><button class="b" id="dclose" type="button">Fermer</button></div>`;
+  $('#again').disabled=!tracks.includes(t)||!key;
+  $('#again').onclick=()=>{t.state='new';t.tries=0;$('#detail').hidden=true;toast('Nouvelle identification lancée.')};
+  $('#dclose').onclick=()=>$('#detail').hidden=true;
+  $('#settings').hidden=true;$('#detail').hidden=false;
+}
+c.addEventListener('click',e=>{
+  const rc=c.getBoundingClientRect(),x=e.clientX-rc.left,y=e.clientY-rc.top;
+  const h=[...hits].reverse().find(h=>x>=h.x&&x<=h.x2&&y>=h.y&&y<=h.y2);
+  if(h)showDetail(h.t);else{$('#detail').hidden=true;$('#settings').hidden=true}
+});
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&running&&!wake){try{wake=await navigator.wakeLock?.request('screen')}catch{}}else if(document.hidden)wake=null});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('#detail').hidden=true;$('#settings').hidden=true}});
