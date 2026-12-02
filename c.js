@@ -1,0 +1,33 @@
+function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
+function clip(s,max){if(ctx.measureText(s).width<=max)return s;while(s.length>1&&ctx.measureText(s+'…').width>max)s=s.slice(0,-1);return s+'…'}
+const F1='700 19px "Barlow Condensed", system-ui, sans-serif',F2='600 14px Barlow, system-ui, sans-serif';
+function draw(){
+  requestAnimationFrame(draw);
+  const rc=c.getBoundingClientRect(),d=devicePixelRatio||1,cw=rc.width,ch=rc.height;
+  if(c.width!==Math.round(cw*d)||c.height!==Math.round(ch*d)){c.width=Math.round(cw*d);c.height=Math.round(ch*d)}
+  ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,cw,ch);hits=[];
+  if(!running||!v.videoWidth)return;
+  const s=Math.max(cw/v.videoWidth,ch/v.videoHeight),ox=(cw-v.videoWidth*s)/2,oy=(ch-v.videoHeight*s)/2;
+  const placed=[];
+  for(const t of [...tracks].sort((a,b)=>a.box[1]-b.box[1])){
+    if(t.miss>4||t.hits<2)continue;
+    const x=ox+t.box[0]*s,y=oy+t.box[1]*s,w=t.box[2]*s,h=t.box[3]*s;
+    ctx.setLineDash([]);ctx.lineWidth=6;ctx.strokeStyle='rgba(255,255,255,.9)';rr(x,y,w,h,8);ctx.stroke();
+    ctx.lineWidth=3;ctx.strokeStyle=t.info?'#1d3fbb':'#7d97ff';if(!t.info)ctx.setLineDash([10,7]);rr(x,y,w,h,8);ctx.stroke();ctx.setLineDash([]);
+    const[l1,l2]=lines(t),band=18,pad=10,PH=46;
+    ctx.font=F1;const w1=ctx.measureText(l1).width;ctx.font=F2;const w2=ctx.measureText(l2).width;
+    const PW=Math.min(cw-16,Math.max(110,band+pad*2+Math.max(w1,w2)));
+    let px=Math.min(Math.max(8,x),cw-PW-8),py=y-PH-8;if(py<70)py=y+8;
+    for(let n=0;n<4;n++){const o=placed.find(q=>px<q.x+q.w+4&&q.x<px+PW+4&&py<q.y+q.h+4&&q.y<py+PH+4);if(!o)break;py=o.y-PH-6>=70?o.y-PH-6:o.y+o.h+6}
+    placed.push({x:px,y:py,w:PW,h:PH});
+    ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=14;ctx.shadowOffsetY=4;ctx.fillStyle='#fff';rr(px,py,PW,PH,8);ctx.fill();ctx.restore();
+    ctx.save();rr(px,py,PW,PH,8);ctx.clip();ctx.fillStyle='#1d3fbb';ctx.fillRect(px,py,band,PH);ctx.restore();
+    ctx.lineWidth=2;ctx.strokeStyle='#111';rr(px,py,PW,PH,8);ctx.stroke();
+    ctx.fillStyle='#fff';ctx.font='700 13px "Barlow Condensed", sans-serif';ctx.textAlign='center';ctx.fillText('F',px+band/2,py+PH/2+5);
+    ctx.textAlign='left';const mx=PW-band-pad*2;
+    ctx.fillStyle='#111';ctx.font=F1;ctx.fillText(clip(l1,mx),px+band+pad,py+20);
+    ctx.fillStyle=t.info?'#b3141a':'#4a525c';ctx.font=F2;ctx.fillText(clip(l2,mx),px+band+pad,py+38);
+    hits.push({x:Math.min(px,x),y:Math.min(py,y),x2:Math.max(px+PW,x+w),y2:Math.max(py+PH,y+h),t});
+  }
+}
+requestAnimationFrame(draw);
