@@ -1,4 +1,4 @@
-const MS={c:null,x:null,w:0,h:0,pc:null,pr:null,lt:0,id:0,vx:0,vy:0};
+const MS={c:null,x:null,w:0,h:0,pc:null,pr:null,lt:0,id:0,vx:0,vy:0,n:0};
 const dif=p=>{const g=new Float32Array(p.length-1);for(let i=0;i<g.length;i++)g[i]=p[i+1]-p[i];return g};
 const blur=(g,r)=>{const o=new Float32Array(g.length);let s=0;for(let i=0;i<g.length+r;i++){if(i<g.length)s+=g[i];if(i>=2*r+1)s-=g[i-2*r-1];if(i>=r)o[i-r]=s}return o};
 function shift(a,b,p,c,R){
@@ -21,7 +21,7 @@ function motion(){
 }
 function mStart(){
   const id=++MS.id;MS.pc=null;MS.vx=MS.vy=0;
-  const f=()=>{if(!running||id!==MS.id)return;try{motion()}catch{}if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(f);else requestAnimationFrame(f)};
+  const f=()=>{if(!running||id!==MS.id)return;MS.n++;try{motion()}catch{}if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(f);else requestAnimationFrame(f)};
   f();
 }
 function smooth(t,b,now){
