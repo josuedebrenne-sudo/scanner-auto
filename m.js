@@ -11,8 +11,8 @@ const est=(a,b,p)=>{const c=Math.round(shift(blur(a,3),blur(b,3),p,0,10));return
 function motion(){
   const vw=v.videoWidth,vh=v.videoHeight;if(!vw||v.readyState<2)return;
   const k=240/Math.max(vw,vh),w=Math.round(vw*k),h=Math.round(vh*k),now=performance.now();
-  if(MS.w!==w||MS.h!==h){MS.c=document.createElement('canvas');MS.c.width=w;MS.c.height=h;MS.x=MS.c.getContext('2d',{willReadFrequently:true});MS.w=w;MS.h=h;MS.pc=null}
-  MS.x.drawImage(v,0,0,w,h);
+  if(MS.w!==w||MS.h!==h){const C=()=>{const e=document.createElement('canvas');e.width=w;e.height=h;return e};MS.g=C();MS.gc=MS.g.getContext('2d');MS.c=C();MS.x=MS.c.getContext('2d',{willReadFrequently:true});MS.w=w;MS.h=h;MS.pc=null}
+  MS.gc.drawImage(v,0,0,w,h);MS.x.drawImage(MS.g,0,0);
   const d=MS.x.getImageData(0,0,w,h).data,col=new Float32Array(w),row=new Float32Array(h);
   for(let y=0,i=0;y<h;y++){let r=0;for(let x=0;x<w;x++,i+=4){const l=d[i]+2*d[i+1]+d[i+2];col[x]+=l;r+=l}row[y]=r}
   const gc=dif(col),gr=dif(row);
