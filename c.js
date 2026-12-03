@@ -17,8 +17,8 @@ function draw(){
   }
   ctx.setTransform(d,0,0,d,0,0);
   for(const o of L){
-    const t=o.t;ctx.save();for(const n of L)if(n.q.yb>=o.q.yb)hide(ctx,n,cw,ch);
-    ring(ctx,o.q,t.info?'#3f74ff':'#d4deff',o.al,!t.info&&!!key&&!keyBad&&t.state!=='none'&&t.state!=='done',now);ctx.restore();
+    const t=o.t;tint(t,now);if(!t.shown)t.shown=now;ctx.save();for(const n of L)if(n.q.yb>=o.q.yb)hide(ctx,n,cw,ch);
+    ring(ctx,o.q,t.rgb||WHITE,o.al,!t.info&&!!key&&!keyBad&&t.state!=='none'&&t.state!=='done',now,now-t.shown);ctx.restore();
   }
   const top=$('.top').getBoundingClientRect().bottom-6,bot=$('.bar').getBoundingClientRect().top+4;
   const placed=[],ov=(a,b)=>a.x<b.x+b.w+4&&b.x<a.x+a.w+4&&a.y<b.y+b.h+4&&b.y<a.y+a.h+4;
