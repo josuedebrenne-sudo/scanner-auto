@@ -52,11 +52,15 @@ function stop(){
 }
 const setGo=()=>{const b=$('#go');b.textContent=starting?'Ouverture…':running?'Arrêter':'Démarrer';b.disabled=starting;b.classList.toggle('pri',!running);b.classList.toggle('stop',running)};
 
+let vfL=-1,tDet=0;
 async function detectLoop(id){
   if(!running||id!==loopId)return;
   if(document.hidden||v.readyState<2||!v.videoWidth){setTimeout(()=>detectLoop(id),150);return}
+  const t1=performance.now();
+  if(MS.n===vfL||t1-tDet<50){requestAnimationFrame(()=>detectLoop(id));return}
+  vfL=MS.n;tDet=t1;
   const g=[gx,gy],S=dsrc(),t0=performance.now();let preds=[];
-  try{preds=await model.detect(S.src,12,0.4)}catch{}
+  try{preds=await vdetect(model,S.src,0.4)}catch{}
   if(!running||id!==loopId)return;
   const now=performance.now();tune(now-t0);
   if(lastT)fps=fps?fps*.85+(1000/(now-lastT))*.15:1000/(now-lastT);
@@ -65,4 +69,3 @@ async function detectLoop(id){
   schedule();
   requestAnimationFrame(()=>detectLoop(id));
 }
-setInterval(()=>{if(running&&fps)$('#fps').textContent=Math.round(fps)+' img/s'},500);
