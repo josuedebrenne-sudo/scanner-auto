@@ -55,13 +55,13 @@ const setGo=()=>{const b=$('#go');b.textContent=starting?'Ouverture…':running?
 async function detectLoop(id){
   if(!running||id!==loopId)return;
   if(document.hidden||v.readyState<2||!v.videoWidth){setTimeout(()=>detectLoop(id),150);return}
-  const g=[gx,gy];let preds=[];
-  try{preds=await model.detect(v,12,0.4)}catch{}
+  const g=[gx,gy],S=dsrc(),t0=performance.now();let preds=[];
+  try{preds=await model.detect(S.src,12,0.4)}catch{}
   if(!running||id!==loopId)return;
-  const now=performance.now();
+  const now=performance.now();tune(now-t0);
   if(lastT)fps=fps?fps*.85+(1000/(now-lastT))*.15:1000/(now-lastT);
   lastT=now;
-  update(preds.filter(p=>VEH[p.class]),now,g);
+  update(preds.filter(p=>VEH[p.class]).map(p=>({class:p.class,score:p.score,bbox:p.bbox.map(x=>x/S.k)})),now,g);
   schedule();
   requestAnimationFrame(()=>detectLoop(id));
 }
