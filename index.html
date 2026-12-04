@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <div id="app">
@@ -35,6 +35,8 @@
     <label>Vitesse d'identification</label>
     <label class="opt"><input type="radio" name="m" value="claude-haiku-5-5"> Rapide — Claude Haiku 5.5 (recommandé)</label>
     <label class="opt"><input type="radio" name="m" value="claude-sonnet-5-5"> Précis — Claude Sonnet 5.5 (plus lent)</label>
+    <label class="opt"><input type="radio" name="m" value="claude-opus-5-5"> Expert — Claude Opus 5.5 (voitures rares, plus cher)</label>
+    <p class="small">Si l’IA n’est pas sûre d’un modèle, l’appli redemande automatiquement à un modèle plus puissant.</p>
     <label>Fluidité</label>
     <p class="small">Mesure la vitesse de l'appli sur ce téléphone, avec sa caméra, puis donne un rapport à copier.</p>
     <div class="row" style="margin-top:10px"><button class="b" id="dtest" type="button">Tester la fluidité</button></div>
@@ -51,8 +53,8 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js" defer></script>
-<script src="a.js?v=14" defer></script>
-<script src="b.js?v=12" defer></script>
+<script src="a.js?v=15" defer></script>
+<script src="b.js?v=15" defer></script>
 <script src="e.js?v=12" defer></script>
 <script src="m.js?v=12" defer></script>
 <script src="g.js?v=13" defer></script>
