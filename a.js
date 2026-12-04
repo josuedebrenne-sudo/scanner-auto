@@ -30,7 +30,8 @@ const modelReady=(async()=>{
 modelReady.then(m=>{model=m;$('#st').textContent='Détecteur prêt. Appuie sur Démarrer.'}).catch(()=>{$('#st').textContent='Le détecteur n’a pas pu se charger : vérifie ta connexion puis recharge la page.'});
 if(!isSecureContext)$('#st').textContent='Cette page doit être ouverte en HTTPS pour accéder à la caméra.';
 
-async function start(){
+let askedKey=false;
+async function start(o){
   if(running||starting)return;
   if(!isSecureContext||!navigator.mediaDevices?.getUserMedia){toast('La caméra exige une page ouverte en HTTPS.');return}
   starting=true;setGo();let s;
@@ -41,7 +42,7 @@ async function start(){
   starting=false;running=true;fps=0;lastT=0;gx=gy=0;$('#intro').hidden=true;setGo();mStart();
   try{wake=await navigator.wakeLock?.request('screen')}catch{}
   if(stream!==s){wake?.release?.().catch(()=>{});wake=null;return}
-  if(!key){openSettings();toast('Ajoute ta clé API pour afficher modèles et prix.')}
+  if(!key&&!o?.flip){if(!askedKey){askedKey=true;openSettings()}toast('Ajoute ta clé API pour afficher modèles et prix.')}
   try{model=model||await modelReady}catch{toast('Détecteur indisponible : vérifie ta connexion.');stop();return}
   if(stream===s)detectLoop(++loopId);
 }
