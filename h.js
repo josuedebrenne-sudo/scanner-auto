@@ -33,7 +33,7 @@ function renderHome(){
   $('#hTot').textContent=nf.format(HS.tot);$('#hTotL').textContent=HS.tot>1?'voitures scannées':'voiture scannée';
   $('#hDay').textContent=nf.format(HS.td);$('#hIde').textContent=nf.format(HS.ide);
   $('#hKey').hidden=!!key;
-  $('#hList').innerHTML=H.length?H.map(e=>`<li>${e.im?`<img src="${esc(e.im)}" alt="">`:'<span class="ph"></span>'}<div><b>${esc(e.n)}</b><span>${esc(e.p)}</span></div><time>${esc(ago(e.ts))}</time></li>`).join(''):'<li class="empty">Aucune voiture identifiée pour l’instant.</li>';
+  $('#hList').innerHTML=H.length?H.map((e,i)=>`<li data-i="${i}">${e.im?`<img src="${esc(e.im)}" alt="">`:'<span class="ph"></span>'}<div><b>${esc(e.n)}</b><span>${esc(e.p)}</span></div><time>${esc(ago(e.ts))}</time></li>`).join(''):'<li class="empty">Aucune voiture identifiée pour l’instant.</li>';
 }
 function ui(n){
   tab=n;$('#home').hidden=n!=='home';
