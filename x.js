@@ -1,11 +1,12 @@
 // Autodex : collection des modèles scannés, façon encyclopédie à compléter.
-const XB=[],XK={};let XN=0;
+const XB=[],XK={};let XN=0,XNC=0;
 function tk(s){
   s=[...String(s||'').toLowerCase().normalize('NFD')].filter(ch=>{const n=ch.charCodeAt(0);return n<768||n>879}).join('');
   return s.replace(/([a-z])([0-9])/g,'$1 $2').replace(/([0-9])([a-z])/g,'$1 $2').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean);
 }
 for(const line of CAT){
-  const[bh,ml]=line.split('|'),[bn,ba]=bh.split('~'),b={n:bn,id:slug(bn),al:[tk(bn),...(ba?ba.split('/').map(tk):[])],m:[]};
+  if(line==='--'){XNC=1;continue}
+  const[bh,ml]=line.split('|'),[bn,ba]=bh.split('~'),b={n:bn,id:slug(bn),nc:XNC,al:[tk(bn),...(ba?ba.split('/').map(tk):[])],m:[]};
   for(const it of ml.split(',')){
     const i=it.indexOf(':'),n=it.slice(0,i);let r=it.slice(i+1),al=[];const q=r.indexOf('=');if(q>=0){al=r.slice(q+1).split('/');r=r.slice(0,q)}
     const sz=r.match(/@([0-9.]+)/),m={n,ty:r.match(/^[a-z0-9]+/)[0],k:sz?+sz[1]:1,rd:r.includes('!')?.55:r.includes('~')?1.5:1,key:b.id+'/'+slug(n),b,no:++XN,al:[tk(n),...al.map(tk)]};
@@ -78,8 +79,8 @@ function xItem(kk){
   const c=XS.c[kk];return{kk,n:c.x.m,bn:c.x.bn,ty:c.x.ty||'com',k:1,rd:1,no:0};
 }
 function xBrands(){
-  const L=XB.map(b=>({id:b.id,n:b.n,tot:b.m.length,got:b.m.filter(m=>XS.c[m.key]).length})),ex={};
-  for(const kk of xExtra()){const x=XS.c[kk].x,o=L.find(b=>b.id===x.b);if(o){o.got++;o.tot++}else{ex[x.b]=ex[x.b]||{id:x.b,n:x.bn,tot:0,got:0};ex[x.b].tot++;ex[x.b].got++}}
+  const L=XB.map(b=>({id:b.id,n:b.n,nc:b.nc,tot:b.m.length,got:b.m.filter(m=>XS.c[m.key]).length})),ex={};
+  for(const kk of xExtra()){const x=XS.c[kk].x,o=L.find(b=>b.id===x.b);if(o){o.got++;o.tot++}else{ex[x.b]=ex[x.b]||{id:x.b,n:x.bn,nc:2,tot:0,got:0};ex[x.b].tot++;ex[x.b].got++}}
   return L.concat(Object.values(ex).sort((a,b)=>a.n.localeCompare(b.n,'fr')));
 }
 function xList(){
@@ -98,15 +99,23 @@ function xCard(kk,brand){
   const it=xItem(kk),c=XS.c[kk],e={ty:it.ty,k:it.k,rd:it.rd,key:kk};
   return`<button type="button" class="dc${c?' got':''}${c&&c.nw?' nw':''}" data-k="${esc(kk)}"><span class="dn">${it.no?pad(it.no):'Bonus'}</span>${c?'<span class="dok" aria-label="Scannée">✓</span>':''}${c&&c.nw?'<span class="dnew">Nouveau</span>':''}${carSVG(e,!!c,c&&c.col,'d'+hsh(kk))}${brand?`<i>${esc(it.bn)}</i>`:''}<b>${esc(it.n)}</b><small>${c?'Scannée'+(c.n>1?' ×'+c.n:''):'À scanner'}</small></button>`;
 }
+function xBTile(b){
+  const B=XB.find(x=>x.id===b.id),ks=(B?B.m.map(m=>m.key):[]).concat(xExtra().filter(kk=>XS.c[kk].x.b===b.id)),got=ks.find(kk=>XS.c[kk])||'',kk=got||ks[0],it=xItem(kk);
+  return`<button type="button" class="dc br${b.got?' got':''}" data-b="${esc(b.id)}"><span class="dn">${b.got} / ${b.tot}</span>${carSVG({ty:it.ty,k:it.k,rd:it.rd,key:kk},!!got,got&&XS.c[got].col,'t'+hsh(b.id))}<b>${esc(b.n)}</b><small>${b.tot} modèle${b.tot>1?'s':''}</small></button>`;
+}
+function xIndex(BL){
+  const S=[['Grandes marques',0],['Marques de niche et de collection',1],['Bonus (hors catalogue)',2]];
+  return S.map(([t,n])=>{const L=BL.filter(b=>b.nc===n).sort((a,b)=>a.n.localeCompare(b.n,'fr'));return L.length?`<h3 class="dxsec">${t} <span>${L.length}</span></h3>`+L.map(xBTile).join(''):''}).join('');
+}
 function renderDex(){
   const got=xGot(),ex=xExtra().length,all=Object.keys(XS.c).length;
-  if(!xTab)xTab=all?'mine':XB[0].id;
+  if(!xTab)xTab=all?'mine':'all';
   $('#dxp').textContent=nf.format(got)+' / '+nf.format(XN)+' modèles débloqués'+(ex?' · '+ex+' hors catalogue':'');
   $('#dxbi').style.width=(got/XN*100).toFixed(2)+'%';
-  const tabs=[{id:'mine',n:'Mes voitures',got:all,tot:0}].concat(xBrands());
-  $('#dxtabs').innerHTML=tabs.map(b=>`<button type="button" role="tab" data-b="${esc(b.id)}" aria-selected="${!xQ&&b.id===xTab}">${b.id==='mine'?'★ ':''}${esc(b.n)} <span>${b.id==='mine'?b.got:b.got+'/'+b.tot}</span></button>`).join('');
-  const L=xList(),brand=!!xQ||xTab==='mine';
-  $('#dxg').innerHTML=L.length?L.map(kk=>xCard(kk,brand)).join(''):`<p class="dxe">${xQ?'Aucun modèle trouvé.':'Aucune voiture débloquée pour l’instant.<br>Scanne une voiture avec ta clé API : elle apparaîtra ici en couleur.'}</p>`;
+  const BL=xBrands(),tabs=[{id:'all',n:'Toutes les marques'},{id:'mine',n:'Mes voitures',got:all}].concat(BL);
+  $('#dxtabs').innerHTML=tabs.map(b=>`<button type="button" role="tab" data-b="${esc(b.id)}" aria-selected="${!xQ&&b.id===xTab}">${b.id==='all'?'☰ ':b.id==='mine'?'★ ':''}${esc(b.n)}${b.id==='all'?'':` <span>${b.id==='mine'?b.got:b.got+'/'+b.tot}</span>`}</button>`).join('');
+  const L=!xQ&&xTab==='all'?[]:xList(),brand=!!xQ||xTab==='mine';
+  $('#dxg').innerHTML=!xQ&&xTab==='all'?xIndex(BL):L.length?L.map(kk=>xCard(kk,brand)).join(''):`<p class="dxe">${xQ?'Aucun modèle trouvé.':'Aucune voiture débloquée pour l’instant.<br>Scanne une voiture avec ta clé API : elle apparaîtra ici en couleur.'}</p>`;
   $('.dxs').scrollTop=0;
   const sel=$('#dxtabs [aria-selected=true]');if(sel)sel.scrollIntoView({block:'nearest',inline:'center'});
   let ch=false;for(const kk of L){const c=XS.c[kk];if(c&&c.nw){c.nw=0;ch=true}}if(ch)xsave();
@@ -150,7 +159,7 @@ $('#hdex').addEventListener('click',()=>openDex());
 $('#dxb').addEventListener('click',()=>closeDex());
 document.querySelector('.tabs button[data-t=home]').addEventListener('click',()=>{if(xOpen&&tab==='home')closeDex()});
 $('#dxtabs').addEventListener('click',ev=>{const b=ev.target.closest('[data-b]');if(!b)return;xTab=b.dataset.b;if(xQ){xQ='';$('#dxq').value=''}renderDex()});
-$('#dxg').addEventListener('click',ev=>{const d=ev.target.closest('[data-k]');if(d)xDetail(d.dataset.k)});
+$('#dxg').addEventListener('click',ev=>{const d=ev.target.closest('[data-k]');if(d){xDetail(d.dataset.k);return}const b=ev.target.closest('[data-b]');if(b){xTab=b.dataset.b;renderDex()}});
 $('#dxq').addEventListener('input',()=>{xQ=$('#dxq').value.trim();renderDex()});
 $('#hList').addEventListener('click',ev=>{const li=ev.target.closest('li[data-i]'),e=li&&H[+li.dataset.i];if(e&&e.k&&XS.c[e.k])openDex(e.k)});
 // premières captures : reprend l'historique existant
