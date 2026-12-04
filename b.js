@@ -37,10 +37,19 @@ function schedule(){
   for(const t of cand){if(inflight>=MAXPAR)break;identify(t)}
 }
 
-const UP={'claude-haiku-5-5':'claude-sonnet-5-5','claude-sonnet-5-5':'claude-opus-5-5'};
-async function identify(t,m){
-  m=m||mdl;let up=null;
-  t.state='pending';t.retry=false;t.tries++;t.sentArea=A(t);t.sentAt=performance.now();inflight++;aiChip();
+// L'appli choisit seule l'IA : Haiku d'abord, puis une IA plus précise seulement si besoin.
+const AIM=['claude-haiku-5-5','claude-sonnet-5-5','claude-opus-5-5'],CR={faible:1,moyenne:2,haute:3};
+const isc=(i,l)=>i?CR[i.conf]*3+l:-1;
+function nextLv(t,res,l){
+  const b=t.info;
+  if(!b)return l===0?1:-1;
+  if(b.conf==='haute'||res.info!==b)return -1;
+  return b.conf==='faible'?(l<2?2:-1):(l===0?1:-1);
+}
+async function identify(t,l){
+  const up0=l!=null;if(!up0){l=t.rl||0;t.rl=0;t.tries++}
+  const m=AIM[l];let up=-1;
+  t.state='pending';t.retry=false;t.sentArea=A(t);t.sentAt=performance.now();inflight++;aiChip();
   const[bx,by,w,h]=t.box,x=bx+gx,y=by+gy,p=.08,vw=v.videoWidth,vh=v.videoHeight;
   const sx=Math.max(0,x-w*p),sy=Math.max(0,y-h*p),sw=Math.min(vw,x+w*(1+p))-sx,sh=Math.min(vh,y+h*(1+p))-sy;
   const k=Math.min(1,CROP/Math.max(sw,sh)),cv=document.createElement('canvas');
@@ -54,15 +63,15 @@ async function identify(t,m){
     if(!r.ok)throw{status:r.status,msg:j?.error?.message||''};
     const res=parse((j?.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''));
     if(res.plate)t.plate=res.plate;
-    if(res.info&&(!t.info||t.info.conf==='faible'||res.info.conf!=='faible')){if(!t.info)found++;t.info=res.info}
-    t.state=t.info||t.plate?'done':'none';
-    if((!res.info||res.info.conf==='faible')&&!t.esc&&UP[m]){t.esc=true;up=UP[m];t.state='pending'}
+    if(res.info&&(up0||isc(res.info,l)>=isc(t.info,t.lv))){if(!t.info)found++;t.info=res.info;t.lv=l}
+    up=nextLv(t,res,l);t.chk=up>0;
+    t.state=up>0?'pending':t.info||t.plate?'done':'none';
   }catch(e){
-    const s=e?.status;t.state='error';
+    const s=e?.status;t.state='error';t.chk=false;
     if(s===401||s===403){keyBad=true;toast('Clé API refusée : vérifie-la dans les réglages.');openSettings()}
     else if(s===404||s===400)toast('Erreur API : '+String(e.msg||s).slice(0,140),5000);
-    else{toast(s?'IA surchargée, nouvel essai dans un instant.':'Pas de connexion à l’IA.');if(t.tries<4){t.retry=true;setTimeout(()=>{if(t.state==='error')t.state='new'},2500)}}
-  }finally{inflight--;aiChip();if(cur===t&&!$('#detail').hidden)showDetail(t);if(up){if(running&&tracks.includes(t))identify(t,up);else t.state=t.info||t.plate?'done':'none'}}
+    else{toast(s?'IA surchargée, nouvel essai dans un instant.':'Pas de connexion à l’IA.');if(t.tries<4){t.retry=true;t.rl=l;setTimeout(()=>{if(t.state==='error')t.state='new'},2500)}}
+  }finally{inflight--;aiChip();if(cur===t&&!$('#detail').hidden)showDetail(t);if(up>0){if(running&&tracks.includes(t))identify(t,up);else{t.chk=false;t.state=t.info||t.plate?'done':'none'}}}
 }
 function parse(s){
   const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)return{};
@@ -78,7 +87,7 @@ const cf=x=>{x=String(x||'').toLowerCase();return['haute','moyenne','faible'].in
 const nameOf=i=>[i.marque,i.modele].filter(Boolean).join(' ');
 const priceOf=i=>i.omin?(r100(i.omin)===r100(i.omax)?'≈ '+eur(i.omin):`≈ ${nf.format(r100(i.omin))} – ${eur(i.omax)}`):i.neuf?'Neuf ≈ '+eur(i.neuf):'Prix inconnu';
 function lines(t){
-  if(t.info)return[nameOf(t.info),priceOf(t.info)];
+  if(t.info)return[nameOf(t.info),t.chk?'Vérification…':priceOf(t.info)];
   const k=VEH[t.cls];
   if(!key)return[k,'Clé API manquante'];
   if(t.state==='pending')return['Identification…',k];
