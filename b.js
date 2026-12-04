@@ -37,29 +37,32 @@ function schedule(){
   for(const t of cand){if(inflight>=MAXPAR)break;identify(t)}
 }
 
-async function identify(t){
+const UP={'claude-haiku-5-5':'claude-sonnet-5-5','claude-sonnet-5-5':'claude-opus-5-5'};
+async function identify(t,m){
+  m=m||mdl;let up=null;
   t.state='pending';t.retry=false;t.tries++;t.sentArea=A(t);t.sentAt=performance.now();inflight++;aiChip();
   const[bx,by,w,h]=t.box,x=bx+gx,y=by+gy,p=.08,vw=v.videoWidth,vh=v.videoHeight;
   const sx=Math.max(0,x-w*p),sy=Math.max(0,y-h*p),sw=Math.min(vw,x+w*(1+p))-sx,sh=Math.min(vh,y+h*(1+p))-sy;
   const k=Math.min(1,CROP/Math.max(sw,sh)),cv=document.createElement('canvas');
   cv.width=Math.max(1,Math.round(sw*k));cv.height=Math.max(1,Math.round(sh*k));
   cv.getContext('2d').drawImage(v,sx,sy,sw,sh,0,0,cv.width,cv.height);
-  const url=cv.toDataURL('image/jpeg',.85);t.thumb=url;
+  const url=cv.toDataURL('image/jpeg',.9);t.thumb=url;
   try{
     const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:mdl,max_tokens:230,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:url.split(',')[1]}},{type:'text',text:PROMPT}]}]})});
+      body:JSON.stringify({model:m,max_tokens:230,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:url.split(',')[1]}},{type:'text',text:PROMPT}]}]})});
     const j=await r.json().catch(()=>null);
     if(!r.ok)throw{status:r.status,msg:j?.error?.message||''};
     const res=parse((j?.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''));
     if(res.plate)t.plate=res.plate;
     if(res.info&&(!t.info||t.info.conf==='faible'||res.info.conf!=='faible')){if(!t.info)found++;t.info=res.info}
     t.state=t.info||t.plate?'done':'none';
+    if((!res.info||res.info.conf==='faible')&&!t.esc&&UP[m]){t.esc=true;up=UP[m];t.state='pending'}
   }catch(e){
     const s=e?.status;t.state='error';
     if(s===401||s===403){keyBad=true;toast('Clé API refusée : vérifie-la dans les réglages.');openSettings()}
     else if(s===404||s===400)toast('Erreur API : '+String(e.msg||s).slice(0,140),5000);
     else{toast(s?'IA surchargée, nouvel essai dans un instant.':'Pas de connexion à l’IA.');if(t.tries<4){t.retry=true;setTimeout(()=>{if(t.state==='error')t.state='new'},2500)}}
-  }finally{inflight--;aiChip();if(cur===t&&!$('#detail').hidden)showDetail(t)}
+  }finally{inflight--;aiChip();if(cur===t&&!$('#detail').hidden)showDetail(t);if(up){if(running&&tracks.includes(t))identify(t,up);else t.state=t.info||t.plate?'done':'none'}}
 }
 function parse(s){
   const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)return{};
