@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <div id="app">
@@ -30,11 +30,21 @@
     <div class="hh"><b>Scanner auto</b><button class="b ic" id="hset" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
     <div class="big"><div class="bigp" aria-hidden="true"><i>F</i><span id="hTot">0</span></div><small id="hTotL">voiture scannée</small></div>
     <div class="cards"><div><span id="hDay">0</span><small>aujourd’hui</small></div><div><span id="hIde">0</span><small>identifiées par l’IA</small></div></div>
+    <button class="dxbtn" id="hdex" type="button"><span class="dxi" id="hdexi" aria-hidden="true"></span><span class="dxbt"><b>Autodex</b><small id="hdexs">Ta collection de voitures</small><span class="dxbar"><i id="hdexb"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <button class="b pri wide" id="hgo" type="button">Scanner une voiture</button>
     <div class="note" id="hKey" hidden><p>Ajoute ta clé API pour voir le modèle et le prix de chaque voiture scannée.</p><button class="b" id="hkeyb" type="button">Ajouter ma clé</button></div>
     <h2>Derniers scans</h2>
     <ul class="hist" id="hList"></ul>
   </div></section>
+  <section class="dex" id="dex" hidden aria-label="Autodex">
+    <div class="dxh"><div class="dxw">
+      <div class="dxt"><button class="b ic" id="dxb" type="button" aria-label="Retour à l’accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><b>Autodex</b><small id="dxp"></small></div></div>
+      <span class="dxbar"><i id="dxbi"></i></span>
+      <input id="dxq" type="search" placeholder="Chercher une marque ou un modèle" autocomplete="off" spellcheck="false" aria-label="Chercher une marque ou un modèle">
+      <div class="dxtabs" id="dxtabs" role="tablist" aria-label="Marques"></div>
+    </div></div>
+    <div class="dxs"><div class="dxw dxg" id="dxg"></div></div>
+  </section>
   <nav class="tabs" role="tablist" aria-label="Onglets">
     <button type="button" role="tab" data-t="home" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></button>
     <button type="button" role="tab" data-t="cam" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg><span>Caméra</span></button>
@@ -66,14 +76,17 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js" defer></script>
-<script src="a.js?v=15" defer></script>
-<script src="b.js?v=15" defer></script>
+<script src="a.js?v=17" defer></script>
+<script src="b.js?v=17" defer></script>
 <script src="e.js?v=12" defer></script>
 <script src="m.js?v=12" defer></script>
 <script src="g.js?v=13" defer></script>
 <script src="c.js?v=13" defer></script>
 <script src="d.js?v=14" defer></script>
 <script src="p.js?v=12" defer></script>
-<script src="h.js?v=16" defer></script>
+<script src="h.js?v=17" defer></script>
+<script src="k.js?v=17" defer></script>
+<script src="s.js?v=17" defer></script>
+<script src="x.js?v=17" defer></script>
 </body>
 </html>
