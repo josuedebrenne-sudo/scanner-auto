@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <div id="app">
@@ -26,6 +26,19 @@
     <button class="b pri" id="go" type="button">Démarrer</button>
     <button class="b" id="set" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   </footer>
+  <section class="home" id="home"><div class="hw">
+    <div class="hh"><b>Scanner auto</b><button class="b ic" id="hset" type="button" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
+    <div class="big"><div class="bigp" aria-hidden="true"><i>F</i><span id="hTot">0</span></div><small id="hTotL">voiture scannée</small></div>
+    <div class="cards"><div><span id="hDay">0</span><small>aujourd’hui</small></div><div><span id="hIde">0</span><small>identifiées par l’IA</small></div></div>
+    <button class="b pri wide" id="hgo" type="button">Scanner une voiture</button>
+    <div class="note" id="hKey" hidden><p>Ajoute ta clé API pour voir le modèle et le prix de chaque voiture scannée.</p><button class="b" id="hkeyb" type="button">Ajouter ma clé</button></div>
+    <h2>Derniers scans</h2>
+    <ul class="hist" id="hList"></ul>
+  </div></section>
+  <nav class="tabs" role="tablist" aria-label="Onglets">
+    <button type="button" role="tab" data-t="home" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Accueil</span></button>
+    <button type="button" role="tab" data-t="cam" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg><span>Caméra</span></button>
+  </nav>
   <section class="sheet" id="settings" hidden><div>
     <h2>Réglages</h2>
     <p class="small">L'identification du modèle et du prix passe par l'API Claude. Crée une clé sur <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (console.anthropic.com → API Keys).</p>
@@ -61,5 +74,6 @@
 <script src="c.js?v=13" defer></script>
 <script src="d.js?v=14" defer></script>
 <script src="p.js?v=12" defer></script>
+<script src="h.js?v=16" defer></script>
 </body>
 </html>
