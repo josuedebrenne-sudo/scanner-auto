@@ -49,7 +49,7 @@ async function identify(t,m){
   const url=cv.toDataURL('image/jpeg',.9);t.thumb=url;
   try{
     const r=await fetch(API,{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:m,max_tokens:230,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:url.split(',')[1]}},{type:'text',text:PROMPT}]}]})});
+      body:JSON.stringify({model:m,max_tokens:260,messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:url.split(',')[1]}},{type:'text',text:PROMPT}]}]})});
     const j=await r.json().catch(()=>null);
     if(!r.ok)throw{status:r.status,msg:j?.error?.message||''};
     const res=parse((j?.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''));
@@ -72,7 +72,7 @@ function parse(s){
   if(!o.marque)return{plate};
   const t=x=>String(x??'').trim().slice(0,50),oc=Array.isArray(o.occasion)?o.occasion.map(pos).filter(Boolean):[];
   return{plate,info:{marque:t(o.marque),modele:t(o.modele),generation:t(o.generation),annees:t(o.annees),neuf:pos(o.prix_neuf),
-    omin:oc.length?Math.min(...oc):null,omax:oc.length?Math.max(...oc):null,conf:cf(o.confiance)}};
+    omin:oc.length?Math.min(...oc):null,omax:oc.length?Math.max(...oc):null,conf:cf(o.confiance),col:t(o.couleur)}};
 }
 const cf=x=>{x=String(x||'').toLowerCase();return['haute','moyenne','faible'].includes(x)?x:'moyenne'};
 const nameOf=i=>[i.marque,i.modele].filter(Boolean).join(' ');
