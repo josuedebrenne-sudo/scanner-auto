@@ -19,7 +19,7 @@ function htrack(){
   let ch=false;
   for(const t of tracks){
     if(!t.counted&&(t.info||(t.hits>=6&&t.miss===0&&near(t)))){t.counted=true;roll();HS.tot++;HS.td++;ch=true}
-    if(t.info&&t.loggedInfo!==t.info){hlog(t);ch=true}
+    if(t.info&&t.loggedInfo!==t.info&&t.state!=='pending'&&!t.rl){hlog(t);ch=true}
   }
   if(ch)hsave();
 }
