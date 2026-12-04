@@ -1,13 +1,12 @@
 function openSettings(){
   $('#detail').hidden=true;$('#key').value=key;
-  for(const r of document.querySelectorAll('input[name=m]'))r.checked=r.value===mdl;
   $('#settings').hidden=false;
 }
 $('#save').addEventListener('click',()=>{
   const k=$('#key').value.trim();
   if(k&&!k.startsWith('sk-ant-')){toast('Cette clé ne ressemble pas à une clé Anthropic (sk-ant-…).');return}
-  key=k;keyBad=false;mdl=document.querySelector('input[name=m]:checked')?.value||mdl;
-  store.set('sa_key',key);store.set('sa_model',mdl);
+  key=k;keyBad=false;
+  store.set('sa_key',key);
   for(const t of tracks)if(t.state==='error')t.state='new';
   $('#settings').hidden=true;aiChip();toast(key?'Réglages enregistrés.':'Clé effacée.');
 });
@@ -29,7 +28,7 @@ function showDetail(t){
   <p class="small">Estimation de l'IA d'après l'image, pour le marché français : un ordre de grandeur, pas une cotation.</p>
   <div class="row"><button class="b pri" id="again" type="button">Ré-identifier</button><button class="b" id="dclose" type="button">Fermer</button></div>`;
   $('#again').disabled=!tracks.includes(t)||!key||t.state==='pending';
-  $('#again').onclick=()=>{t.state='new';t.tries=0;$('#detail').hidden=true;toast('Nouvelle identification lancée.')};
+  $('#again').onclick=()=>{t.state='new';t.tries=0;t.rl=2;t.lv=-9;$('#detail').hidden=true;toast('Vérification approfondie lancée.')};
   $('#dclose').onclick=()=>{$('#detail').hidden=true;cur=null};
   $('#inf').onclick=()=>openInfo(t);
   $('#settings').hidden=true;$('#detail').hidden=false;
