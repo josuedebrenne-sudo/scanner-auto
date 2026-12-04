@@ -142,3 +142,7 @@ a.b{text-decoration:none;text-align:center;font:600 16px Barlow,sans-serif;line-
 .dxno{margin:0 0 2px;font:700 15px "Barlow Condensed",sans-serif;color:var(--mute);letter-spacing:.05em}
 .dxph{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-top:6px;background:#000}
 @media(prefers-reduced-motion:reduce){.dc.nw svg{animation:none}.dxbar i{transition:none}}
+.dxsec{grid-column:1/-1;margin:10px 0 0;font:700 20px/1.1 "Barlow Condensed",sans-serif;color:#dfe3ea}
+.dxsec:first-child{margin-top:0}
+.dxsec span{color:var(--mute);font-size:16px}
+.dc.br b{color:#fff}
