@@ -14,7 +14,7 @@ $('#save').addEventListener('click',()=>{
 $('#close').addEventListener('click',()=>$('#settings').hidden=true);
 $('#set').addEventListener('click',()=>$('#settings').hidden?openSettings():$('#settings').hidden=true);
 $('#go').addEventListener('click',()=>running?stop():start());
-$('#flip').addEventListener('click',async()=>{if(starting)return;facing=facing==='environment'?'user':'environment';if(running){stop();await start()}else toast(facing==='user'?'Caméra avant sélectionnée.':'Caméra arrière sélectionnée.')});
+$('#flip').addEventListener('click',async()=>{if(starting)return;facing=facing==='environment'?'user':'environment';if(running){stop();await start({flip:true})}else toast(facing==='user'?'Caméra avant sélectionnée.':'Caméra arrière sélectionnée.')});
 
 function showDetail(t){
   cur=t;
