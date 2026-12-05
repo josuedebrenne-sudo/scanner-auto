@@ -24,17 +24,28 @@ function update(ds,now,g){
 
 const near=t=>t.box[2]>=Math.max(90,v.videoWidth*.14)&&t.box[3]>=60;
 const A=t=>t.box[2]*t.box[3];
-function want(t,now){
-  if(t.state==='new')return true;
-  if((t.state!=='done'&&t.state!=='none')||t.tries>=3)return false;
-  return((!t.plate||!t.info)&&now-t.sentAt>2500)||(t.info?.conf==='faible'&&A(t)>t.sentArea*1.8);
-}
+// Rien ne part à l'IA sans le bouton Scanner : seules les voitures « armées » par l'utilisateur sont envoyées.
+const SHOT=!!$('#shot');
+function want(t){return t.state==='new'&&(!!t.arm||!SHOT)}
 function schedule(){
   if(!key||keyBad)return;
   const now=performance.now();
   const cand=tracks.filter(t=>t.miss===0&&t.hits>=2&&near(t)&&want(t,now))
     .sort((a,b)=>(b.state==='new')-(a.state==='new')||A(b)-A(a));
   for(const t of cand){if(inflight>=MAXPAR)break;identify(t)}
+}
+function flash(){const a=$('#app');a.classList.remove('fl');void a.offsetWidth;a.classList.add('fl');try{navigator.vibrate?.(25)}catch{}}
+function shoot(){
+  if(!running)return;
+  if(!key||keyBad){openSettings();toast(keyBad?'Clé API refusée : vérifie-la dans les réglages.':'Ajoute ta clé API pour identifier les voitures.');return}
+  const vis=tracks.filter(t=>t.miss<=1&&t.hits>=2);
+  if(!vis.length){toast('Aucune voiture repérée : vise une voiture pour qu’un cercle l’entoure.');return}
+  const nr=vis.filter(near);
+  if(!nr.length){toast('Rapproche-toi de la voiture pour la scanner.');return}
+  const todo=nr.filter(t=>!t.info&&t.state!=='pending'&&!t.arm).sort((a,b)=>A(b)-A(a)).slice(0,MAXPAR);
+  if(!todo.length){toast(nr.some(t=>t.state==='pending'||t.arm)?'Scan déjà en cours…':'Déjà identifiée : touche son étiquette pour voir la fiche.');return}
+  for(const t of todo){t.arm=true;t.ask=true;t.state='new';t.tries=0;t.rl=0;t.retry=false}
+  flash();schedule();
 }
 
 // L'appli choisit seule l'IA : Haiku d'abord, puis une IA plus précise seulement si besoin.
@@ -47,7 +58,7 @@ function nextLv(t,res,l){
   return b.conf==='faible'?(l<2?2:-1):(l===0?1:-1);
 }
 async function identify(t,l){
-  const up0=l!=null;if(!up0){l=t.rl||0;t.rl=0;t.tries++}
+  const up0=l!=null;if(!up0){l=t.rl||0;t.rl=0;t.tries++;t.arm=false}
   const m=AIM[l];let up=-1;
   t.state='pending';t.retry=false;t.sentArea=A(t);t.sentAt=performance.now();inflight++;aiChip();
   const[bx,by,w,h]=t.box,x=bx+gx,y=by+gy,p=.08,vw=v.videoWidth,vh=v.videoHeight;
@@ -70,7 +81,7 @@ async function identify(t,l){
     const s=e?.status;t.state='error';t.chk=false;
     if(s===401||s===403){keyBad=true;toast('Clé API refusée : vérifie-la dans les réglages.');openSettings()}
     else if(s===404||s===400)toast('Erreur API : '+String(e.msg||s).slice(0,140),5000);
-    else{toast(s?'IA surchargée, nouvel essai dans un instant.':'Pas de connexion à l’IA.');if(t.tries<4){t.retry=true;t.rl=l;setTimeout(()=>{if(t.state==='error')t.state='new'},2500)}}
+    else{toast(s?'IA surchargée, nouvel essai dans un instant.':'Pas de connexion à l’IA.');if(t.tries<4){t.retry=true;t.rl=l;setTimeout(()=>{if(t.state==='error'){t.state='new';t.arm=true}},2500)}}
   }finally{inflight--;aiChip();if(cur===t&&!$('#detail').hidden)showDetail(t);if(up>0){if(running&&tracks.includes(t))identify(t,up);else{t.chk=false;t.state=t.info||t.plate?'done':'none'}}}
 }
 function parse(s){
@@ -93,5 +104,5 @@ function lines(t){
   if(t.state==='pending')return['Identification…',k];
   if(t.state==='error')return[k,keyBad?'Clé API refusée':t.retry?'Nouvel essai…':'IA indisponible'];
   if(t.state==='none'||t.state==='done')return[k,'Modèle non reconnu'];
-  return near(t)?[k,'Analyse…']:[k,'Rapproche-toi'];
+  return t.arm||!SHOT?[k,'Analyse…']:near(t)?[k,'Appuie sur Scanner']:[k,'Rapproche-toi'];
 }
