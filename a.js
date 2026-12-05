@@ -15,8 +15,16 @@ Réponds uniquement avec un objet JSON sur une ligne, sans autre texte, au forma
 {"marque":"Renault","modele":"Clio","generation":"V","annees":"2019-2023","prix_neuf":19000,"occasion":[10000,15000],"confiance":"haute","couleur":"gris","plaque":"AB-123-CD","pays_plaque":"FR","region_plaque":null}
 prix_neuf : prix catalogue en France, en euros, de la version la plus courante de cette génération ; si ce modèle n'est pas vendu en France, convertis en euros son prix sur son marché d'origine. occasion : fourchette de prix d'occasion actuelle en France, en euros, selon l'âge apparent (pour une voiture de collection, sa cote actuelle). modele : nom commercial de base tel que listé sur les sites d'annonces (ex. Clio, 308 SW, Classe A, Série 3, Skyline GT-R, Atto 3), sans la génération. confiance : haute seulement si tu es certain de la marque et du modèle exact ; moyenne si la marque est sûre mais que tu hésites entre des modèles ou versions proches ; faible si tu n'es pas sûr de la marque ou si l'image est trop floue, de trop loin ou trop partielle. couleur : couleur principale de la carrosserie en français, en un ou deux mots (ex. blanc, noir, gris foncé, bleu, rouge). Si le modèle exact est incertain, donne toujours le plus probable avec "confiance":"faible" plutôt que null. plaque : les caractères exacts de la plaque, quel que soit son pays, seulement si tous sont lisibles avec certitude, sinon null ; ne devine jamais un caractère. pays_plaque : pays d'immatriculation en code ISO à 2 lettres (FR, DE, GB, NL, ES, IT, US…), déduit des lettres de la bande bleue, du format, des couleurs ou du drapeau ; null si incertain. region_plaque : État ou province pour les plaques des États-Unis, du Canada ou d'Australie (ex. CA, TX, QC), sinon null. Si aucun véhicule n'est visible : {"marque":null,"plaque":null}`;
 
+// IA partagée : sans clé perso, un compte connecté passe par le relais du serveur.
+const acct=()=>window.__acct||null;
+const shared=()=>!key&&!!(acct()&&acct().A);
+const hasAI=()=>!!key||shared();
+function needAI(op){
+  if(acct()&&acct().on){if(op)acct().open('up');toast('Crée un compte gratuit pour identifier les voitures avec l’IA.',4500)}
+  else{if(op)openSettings();toast('Ajoute ta clé API pour identifier les voitures.')}
+}
 function toast(t,ms=3500){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),ms)}
-const aiChip=()=>{const el=$('#ai');el.classList.toggle('on',inflight>0);el.textContent=!key?'IA : clé manquante':keyBad?'IA : clé refusée':inflight?`IA : ${inflight} en cours`:`IA : ${found} identifié${found>1?'s':''}`};
+const aiChip=()=>{const el=$('#ai');el.classList.toggle('on',inflight>0);el.textContent=!hasAI()?(acct()&&acct().on?'IA : compte requis':'IA : clé manquante'):key&&keyBad?'IA : clé refusée':inflight?`IA : ${inflight} en cours`:`IA : ${found} identifié${found>1?'s':''}`};
 aiChip();
 
 const modelReady=(async()=>{
@@ -42,7 +50,7 @@ async function start(o){
   starting=false;running=true;fps=0;lastT=0;gx=gy=0;$('#intro').hidden=true;setGo();mStart();
   try{wake=await navigator.wakeLock?.request('screen')}catch{}
   if(stream!==s){wake?.release?.().catch(()=>{});wake=null;return}
-  if(!key&&!o?.flip){if(!askedKey){askedKey=true;openSettings()}toast('Ajoute ta clé API pour afficher modèles et prix.')}
+  if(!hasAI()&&!o?.flip){needAI(!askedKey);askedKey=true}
   try{model=model||await modelReady}catch{toast('Détecteur indisponible : vérifie ta connexion.');stop();return}
   if(stream===s)detectLoop(++loopId);
 }
