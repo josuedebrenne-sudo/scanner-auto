@@ -28,7 +28,7 @@ function showDetail(t){
   ${infoHtml(t)}
   <p class="small">Estimation de l'IA d'après l'image, pour le marché français : un ordre de grandeur, pas une cotation.</p>
   <div class="row"><button class="b pri" id="again" type="button">${i?'Ré-identifier':'Identifier'}</button><button class="b" id="dclose" type="button">Fermer</button></div>`;
-  $('#again').disabled=!tracks.includes(t)||!key||t.state==='pending';
+  $('#again').disabled=!tracks.includes(t)||!hasAI()||t.state==='pending';
   $('#again').onclick=()=>{const deep=!!t.ask;t.state='new';t.tries=0;t.rl=deep?2:0;t.lv=-9;t.arm=true;t.ask=true;$('#detail').hidden=true;toast(deep?'Vérification approfondie lancée.':'Identification lancée.')};
   $('#dclose').onclick=()=>{$('#detail').hidden=true;cur=null};
   $('#inf').onclick=()=>openInfo(t);
