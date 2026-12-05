@@ -1,5 +1,5 @@
 function rr(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
-function clip(s,max){if(ctx.measureText(s).width<=max)return s;while(s.length>1&&ctx.measureText(s+'…').width>max)s=s.slice(0,-1);return s+'…'}
+function tclip(s,max){if(ctx.measureText(s).width<=max)return s;while(s.length>1&&ctx.measureText(s+'…').width>max)s=s.slice(0,-1);return s+'…'}
 const F1='700 19px "Barlow Condensed", system-ui, sans-serif',F2='600 14px Barlow, system-ui, sans-serif',F3='700 17px "Barlow Condensed", system-ui, sans-serif';
 function draw(){
   requestAnimationFrame(draw);
@@ -18,7 +18,7 @@ function draw(){
   ctx.setTransform(d,0,0,d,0,0);
   for(const o of L){
     const t=o.t;tint(t,now);if(!t.shown)t.shown=now;ctx.save();for(const n of L)if(n.q.yb>=o.q.yb)hide(ctx,n,cw,ch);
-    ring(ctx,o.q,t.rgb||WHITE,o.al,!t.info&&!!key&&!keyBad&&t.state!=='none'&&t.state!=='done',now,now-t.shown);ctx.restore();
+    ring(ctx,o.q,t.rgb||WHITE,o.al,!!key&&!keyBad&&(t.state==='pending'||!!t.arm),now,now-t.shown);ctx.restore();
   }
   const top=$('.top').getBoundingClientRect().bottom-6,bot=$('.bar').getBoundingClientRect().top+4;
   const placed=[],ov=(a,b)=>a.x<b.x+b.w+4&&b.x<a.x+a.w+4&&a.y<b.y+b.h+4&&b.y<a.y+a.h+4;
@@ -45,10 +45,10 @@ function draw(){
     ctx.lineWidth=2;ctx.strokeStyle='#111';rr(lx,py,PW,PH,8);ctx.stroke();
     if(code){ctx.fillStyle='#fff';ctx.font='700 13px "Barlow Condensed", sans-serif';ctx.textAlign='center';ctx.fillText(code,lx+band/2,py+PH/2+5)}
     ctx.textAlign='left';const mx=PW-band-pad*2;
-    ctx.fillStyle='#111';ctx.font=F1;ctx.fillText(clip(l1,mx),lx+band+pad,py+20);
-    ctx.fillStyle=t.info?'#b3141a':'#4a525c';ctx.font=F2;ctx.fillText(clip(l2,mx),lx+band+pad,py+38);
+    ctx.fillStyle='#111';ctx.font=F1;ctx.fillText(tclip(l1,mx),lx+band+pad,py+20);
+    ctx.fillStyle=t.info?'#b3141a':'#4a525c';ctx.font=F2;ctx.fillText(tclip(l2,mx),lx+band+pad,py+38);
     if(P){const by=py+PH+6;ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=12;ctx.shadowOffsetY=3;ctx.fillStyle='#d71920';rr(bx,by,BW,40,20);ctx.fill();ctx.restore();
-      ctx.lineWidth=2;ctx.strokeStyle='#fff';rr(bx,by,BW,40,20);ctx.stroke();ctx.fillStyle='#fff';ctx.font=F3;ctx.fillText(clip(bt,BW-30),bx+15,by+26);
+      ctx.lineWidth=2;ctx.strokeStyle='#fff';rr(bx,by,BW,40,20);ctx.stroke();ctx.fillStyle='#fff';ctx.font=F3;ctx.fillText(tclip(bt,BW-30),bx+15,by+26);
       hits.push({x:bx,y:by,x2:bx+BW,y2:by+40,t,pv:true})}
     ctx.globalAlpha=1;
     hits.push({x:Math.min(px,x),y:Math.min(py,y),x2:Math.max(px+TW,x+w),y2:Math.max(py+TH,y+h),t});
