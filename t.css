@@ -1,0 +1,72 @@
+/* Finition « habitacle de nuit » : cuir grainé, métal brossé, laque bleue, plaque émaillée.
+   La pièce forte est la plaque du compteur ; tout le reste reste sobre. */
+:root{
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.075'/%3E%3C/svg%3E");
+--etoiles:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffd23a'%3E%3Ccircle cx='12' cy='3' r='1.5'/%3E%3Ccircle cx='16.5' cy='4.2' r='1.5'/%3E%3Ccircle cx='19.8' cy='7.5' r='1.5'/%3E%3Ccircle cx='21' cy='12' r='1.5'/%3E%3Ccircle cx='19.8' cy='16.5' r='1.5'/%3E%3Ccircle cx='16.5' cy='19.8' r='1.5'/%3E%3Ccircle cx='12' cy='21' r='1.5'/%3E%3Ccircle cx='7.5' cy='19.8' r='1.5'/%3E%3Ccircle cx='4.2' cy='16.5' r='1.5'/%3E%3Ccircle cx='3' cy='12' r='1.5'/%3E%3Ccircle cx='4.2' cy='7.5' r='1.5'/%3E%3Ccircle cx='7.5' cy='4.2' r='1.5'/%3E%3C/svg%3E");
+--edge:linear-gradient(165deg,#ffffff3d,#ffffff0a 36%,#ffffff05 64%,#ffffff1c);
+--edgeb:linear-gradient(165deg,#a9bcff8c,#7d97ff1f 38%,#ffffff08 62%,#7d97ff4d);
+--cuir:linear-gradient(180deg,#1d2127,#14171b);
+--laque:linear-gradient(180deg,#4069f5,#2145d2 48%,#1733a0);
+--chrome:linear-gradient(180deg,#fbfcfd,#aeb5be 44%,#e8ecf0 56%,#7a828d);
+--bandeau:linear-gradient(180deg,#3159ea,#1d3fbb 55%,#142c8a);
+--film:linear-gradient(172deg,#ffffff,#f2f4f6 46%,#e2e6ea);
+}
+
+/* Fonds : cuir sombre éclairé par la planche de bord. */
+.home{background:var(--grain),radial-gradient(130% 55% at 50% -8%,#2848c94d,#0000 62%),linear-gradient(180deg,#111419,#0b0d10 70%)}
+.intro{background:var(--grain),radial-gradient(circle at 50% 38%,#2848c94d,#0000 62%),#0c0e11}
+.dex{background:var(--grain),#0c0e11}
+.dxh{background:radial-gradient(120% 100% at 50% -20%,#2848c940,#0000 70%);border-bottom:1px solid #ffffff12;box-shadow:0 10px 24px -16px #000}
+.home h2,.dxsec,.dxt b,.hh b{letter-spacing:.02em}
+
+/* Surfaces en cuir grainé avec liseré chromé. */
+.cards div,.hist li,.dc{border:1px solid #0000;background:var(--grain) padding-box,var(--cuir) padding-box,var(--edge) border-box;box-shadow:inset 0 1px 0 #ffffff0d,0 14px 26px -18px #000}
+.dc.got{border-color:#0000;background:var(--grain) padding-box,radial-gradient(120% 85% at 50% 36%,#2e3948,#151a20 74%) padding-box,var(--edgeb) border-box}
+.note{border:1px solid #0000;background:var(--grain) padding-box,linear-gradient(180deg,#1b2a5c66,#141a2a) padding-box,var(--edgeb) border-box}
+.cards span{background:linear-gradient(180deg,#ffffff,#aab2bd);-webkit-background-clip:text;background-clip:text;color:#0000}
+.hist img,.hist .ph,.det img,.dxph{box-shadow:0 0 0 1px #ffffff1f,0 8px 18px -10px #000}
+
+/* Boutons : métal brossé ; l'action principale en laque bleue. */
+.b{border:1px solid #0000;background:repeating-linear-gradient(90deg,#ffffff07 0 1px,#0000 1px 3px) padding-box,linear-gradient(180deg,#2b3038,#16191e) padding-box,linear-gradient(170deg,#ffffff5c,#ffffff12 46%,#0000008c) border-box;box-shadow:inset 0 1px 0 #ffffff1c,0 8px 18px -8px #000e;transition:transform .12s,box-shadow .12s}
+.b:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 1px 0 #ffffff12,0 3px 8px -4px #000e}
+.b.pri,.b.shot,.chip.on{border-color:#0000;color:#fff;text-shadow:0 1px 1px #0008;background:radial-gradient(120% 70% at 50% 0%,#ffffff40,#ffffff00 60%) padding-box,var(--laque) padding-box,linear-gradient(175deg,#d4ddff,#5577ee 42%,#0e1f63) border-box;box-shadow:inset 0 1px 0 #ffffff59,inset 0 -2px 6px #0a185066,0 12px 26px -10px #1d3fbbcc,0 2px 4px #0009}
+.b.shot{border:2px solid #0000;background:radial-gradient(120% 70% at 50% 0%,#ffffff40,#ffffff00 60%) padding-box,var(--laque) padding-box,var(--chrome) border-box}
+.chip{background:#0b0d1199;border:1px solid #ffffff29;box-shadow:inset 0 1px 0 #ffffff17;-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%)}
+.bar{background:linear-gradient(#0000,#000000d9 72%)}
+
+/* Barre d'onglets : console centrale, témoin lumineux sous l'onglet actif. */
+.tabs{background:var(--grain),linear-gradient(180deg,#181b20,#0d0f12);border-top:0;box-shadow:inset 0 1px 0 #ffffff17,0 -12px 30px -10px #000}
+.tabs button{position:relative}
+.tabs button[aria-selected=true]::before{content:"";position:absolute;top:0;left:50%;width:34px;height:2px;margin-left:-17px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,#0000,#9db4ff,#0000);box-shadow:0 0 10px #7d97ffb3}
+.tabs button[aria-selected=true] svg{filter:drop-shadow(0 0 6px #7d97ff8c)}
+
+/* La plaque du compteur : film réfléchissant, chiffres en relief, cadre chromé et reflet. */
+.bigp{position:relative;border:0;padding:3px;border-radius:15px;background:var(--chrome);box-shadow:inset 0 1px 0 #fff,0 26px 44px -20px #000,0 10px 20px -10px #000d}
+.bigp i{border-radius:12px 0 0 12px;align-content:end;padding:0 13px 12px;background:var(--etoiles) 50% 24%/24px 24px no-repeat,var(--bandeau);box-shadow:inset -1px 0 0 #0000004d,inset 0 1px 0 #ffffff40;text-shadow:0 1px 1px #0006}
+.bigp span{border-radius:0 12px 12px 0;background:var(--film);color:#17191c;text-shadow:0 1px 0 #fff,0 -1px 0 #0000004d,0 3px 4px #00000026;box-shadow:inset 0 0 0 1px #00000038,inset 0 2px 3px #fff}
+.bigp::after{content:"";position:absolute;inset:3px;border-radius:12px;background:linear-gradient(104deg,#ffffff00 34%,#ffffff8c 48%,#ffffff00 62%);transform:translateX(-130%);animation:reflet 1.6s .35s cubic-bezier(.3,.6,.2,1) both;pointer-events:none}
+@keyframes reflet{to{transform:translateX(130%)}}
+.plate,.plt{border:0;padding:2px;background:var(--chrome);box-shadow:inset 0 1px 0 #fff,0 14px 28px -12px #000}
+.plate i{border-radius:6px 0 0 6px;align-content:end;padding:0 7px 5px;background:var(--etoiles) 50% 20%/15px 15px no-repeat,var(--bandeau)}
+.plt i{border-radius:5px 0 0 5px;background:var(--bandeau)}
+.plate span,.plt b{border-radius:0 6px 6px 0;background:var(--film);box-shadow:inset 0 0 0 1px #00000033}
+.plt b{color:#17191c;text-shadow:0 1px 0 #fff,0 -1px 0 #0000003d}
+
+/* Autodex : vitrine éclairée et jauge de progression. */
+.dxbtn{border:1px solid #0000;background:var(--grain) padding-box,radial-gradient(110% 160% at 0% 50%,#2546c75c,#0000 62%) padding-box,var(--cuir) padding-box,var(--edgeb) border-box;box-shadow:inset 0 1px 0 #ffffff12,0 18px 30px -20px #000}
+.dxbar{background:#06080b;box-shadow:inset 0 1px 2px #000,0 1px 0 #ffffff12}
+.dxbar i{background:linear-gradient(180deg,#b8c8ff,#5d7ef5);box-shadow:0 0 10px #6f8cffa6}
+.dxtabs button{border:1px solid #0000;background:linear-gradient(180deg,#22262d,#16191e) padding-box,linear-gradient(170deg,#ffffff38,#ffffff0a 50%,#ffffff17) border-box;box-shadow:inset 0 1px 0 #ffffff12}
+.dxtabs button[aria-selected=true]{border-color:#0000;color:#111;background:repeating-linear-gradient(90deg,#0000000a 0 1px,#0000 1px 3px) padding-box,linear-gradient(180deg,#fdfdfe,#d6dbe1 55%,#b4bbc5) padding-box,linear-gradient(180deg,#fff,#8a929c) border-box;box-shadow:inset 0 1px 0 #fff,0 6px 14px -6px #000d}
+.dok{background:var(--laque);box-shadow:0 0 0 1.5px #dfe5ff,0 2px 6px #0009}
+.dnew{background:linear-gradient(180deg,#ff4a50,#c4141d);box-shadow:inset 0 1px 0 #ffffff59,0 2px 6px #0009}
+.dxd .dxa{background:var(--grain),radial-gradient(90% 80% at 50% 42%,#2b3340,#14181d 72%);box-shadow:inset 0 1px 0 #ffffff12,inset 0 -30px 40px -30px #0009}
+
+/* Champs en creux, feuilles en cuir avec poignée, notifications en verre fumé. */
+#dxq,.sheet input[type=password]{background:#0a0c0f;border:1px solid #ffffff1c;box-shadow:inset 0 2px 5px #000c,0 1px 0 #ffffff0d}
+#dxq:focus,.sheet input[type=password]:focus{outline:0;border-color:#7d97ff99;box-shadow:inset 0 2px 5px #000c,0 0 0 3px #7d97ff40}
+.sheet{background:var(--grain),linear-gradient(180deg,#1d2128,#13161a 120px);box-shadow:inset 0 1px 0 #ffffff21,0 -24px 50px #000d}
+.sheet::before{content:"";display:block;width:40px;height:5px;border-radius:9px;margin:-8px auto 16px;background:linear-gradient(180deg,#646b76,#30353c);box-shadow:inset 0 1px 0 #ffffff2e,0 1px 2px #000}
+.price{color:#b4c4ff;text-shadow:0 0 22px #5b7cf559}
+#toast{background:#15181dd9;color:#f1f3f6;border:1px solid #ffffff26;box-shadow:inset 0 1px 0 #ffffff1f,0 20px 40px -14px #000;-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}
+@media(prefers-reduced-motion:reduce){.bigp::after{animation:none;display:none}.b{transition:none}}
