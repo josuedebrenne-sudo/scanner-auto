@@ -18,7 +18,7 @@ function draw(){
   ctx.setTransform(d,0,0,d,0,0);
   for(const o of L){
     const t=o.t;tint(t,now);if(!t.shown)t.shown=now;ctx.save();for(const n of L)if(n.q.yb>=o.q.yb)hide(ctx,n,cw,ch);
-    ring(ctx,o.q,t.rgb||WHITE,o.al,!!key&&!keyBad&&(t.state==='pending'||!!t.arm),now,now-t.shown);ctx.restore();
+    ring(ctx,o.q,t.rgb||WHITE,o.al,hasAI()&&!(key&&keyBad)&&(t.state==='pending'||!!t.arm),now,now-t.shown);ctx.restore();
   }
   const top=$('.top').getBoundingClientRect().bottom-6,bot=$('.bar').getBoundingClientRect().top+4;
   const placed=[],ov=(a,b)=>a.x<b.x+b.w+4&&b.x<a.x+a.w+4&&a.y<b.y+b.h+4&&b.y<a.y+a.h+4;
