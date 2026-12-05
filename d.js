@@ -7,12 +7,13 @@ $('#save').addEventListener('click',()=>{
   if(k&&!k.startsWith('sk-ant-')){toast('Cette clé ne ressemble pas à une clé Anthropic (sk-ant-…).');return}
   key=k;keyBad=false;
   store.set('sa_key',key);
-  for(const t of tracks)if(t.state==='error')t.state='new';
+  for(const t of tracks)if(t.state==='error'){t.state='new';t.arm=true}
   $('#settings').hidden=true;aiChip();toast(key?'Réglages enregistrés.':'Clé effacée.');
 });
 $('#close').addEventListener('click',()=>$('#settings').hidden=true);
 $('#set').addEventListener('click',()=>$('#settings').hidden?openSettings():$('#settings').hidden=true);
 $('#go').addEventListener('click',()=>running?stop():start());
+$('#shot')?.addEventListener('click',()=>shoot());
 $('#flip').addEventListener('click',async()=>{if(starting)return;facing=facing==='environment'?'user':'environment';if(running){stop();await start({flip:true})}else toast(facing==='user'?'Caméra avant sélectionnée.':'Caméra arrière sélectionnée.')});
 
 function showDetail(t){
@@ -26,9 +27,9 @@ function showDetail(t){
   ${i?`<p class="small" style="margin-top:14px">Prix d'occasion estimé</p><p class="price">${esc(occ)}</p><dl><dt>Neuf (catalogue)</dt><dd>${i.neuf?esc('≈ '+eur(i.neuf)):'—'}</dd><dt>Confiance</dt><dd>${esc(conf[i.conf])}</dd></dl>`:`<p class="small" style="margin-top:14px">${esc(lines(t)[1])}</p>`}
   ${infoHtml(t)}
   <p class="small">Estimation de l'IA d'après l'image, pour le marché français : un ordre de grandeur, pas une cotation.</p>
-  <div class="row"><button class="b pri" id="again" type="button">Ré-identifier</button><button class="b" id="dclose" type="button">Fermer</button></div>`;
+  <div class="row"><button class="b pri" id="again" type="button">${i?'Ré-identifier':'Identifier'}</button><button class="b" id="dclose" type="button">Fermer</button></div>`;
   $('#again').disabled=!tracks.includes(t)||!key||t.state==='pending';
-  $('#again').onclick=()=>{t.state='new';t.tries=0;t.rl=2;t.lv=-9;$('#detail').hidden=true;toast('Vérification approfondie lancée.')};
+  $('#again').onclick=()=>{const deep=!!t.ask;t.state='new';t.tries=0;t.rl=deep?2:0;t.lv=-9;t.arm=true;t.ask=true;$('#detail').hidden=true;toast(deep?'Vérification approfondie lancée.':'Identification lancée.')};
   $('#dclose').onclick=()=>{$('#detail').hidden=true;cur=null};
   $('#inf').onclick=()=>openInfo(t);
   $('#settings').hidden=true;$('#detail').hidden=false;
