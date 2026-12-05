@@ -176,6 +176,7 @@ xsave=function(){const r=_xs();later();return r};
 function hhmm(t){return new Date(t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
 function paint(){
   if(!on){$('#hacc').hidden=true;$('#hAcc').hidden=true;$('#setAccW').hidden=true;return}
+  $('#hKey').hidden=true;try{aiChip()}catch{}
   $('#hacc').hidden=false;$('#setAccW').hidden=false;
   $('#hacc').classList.toggle('on',!!A);
   $('#hacc').setAttribute('aria-label',A?'Mon compte (connecté)':'Mon compte');
@@ -268,6 +269,6 @@ if(on){
   setInterval(()=>{if(A&&dirty&&!busy&&state!=='run'&&Date.now()-lastRun>55000)sync()},15000);
   if(A)setTimeout(()=>sync(),700);
 }
+window.__acct={sync,on,open:openAcct,tok,url:URL0,key:KEY0,get A(){return A},get state(){return state},get dirty(){return dirty}};
 setMode(A?'in':'up');paint();
-window.__acct={sync,get A(){return A},get state(){return state},get dirty(){return dirty}};
 })();
