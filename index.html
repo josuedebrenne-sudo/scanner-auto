@@ -43,7 +43,7 @@
     <button class="dxbtn" id="hdex" type="button"><span class="dxi" id="hdexi" aria-hidden="true"></span><span class="dxbt"><b>Autodex</b><small id="hdexs">Ta collection de voitures</small><span class="dxbar"><i id="hdexb"></i></span></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <button class="b pri wide" id="hgo" type="button">Scanner une voiture</button>
     <div class="note" id="hKey" hidden><p>Ajoute ta clé API pour voir le modèle et le prix de chaque voiture scannée.</p><button class="b" id="hkeyb" type="button">Ajouter ma clé</button></div>
-    <div class="note" id="hAcc" hidden><p>Crée un compte pour garder ta collection et tes scans, même si tu changes de téléphone.</p><button class="b" id="haccb" type="button">Créer un compte</button></div>
+    <div class="note" id="hAcc" hidden><p>Crée un compte gratuit : l’IA identifie les voitures sans clé API, et ta collection te suit même si tu changes de téléphone.</p><button class="b" id="haccb" type="button">Créer un compte</button></div>
     <h2>Derniers scans</h2>
     <ul class="hist" id="hList"></ul>
   </div></section>
@@ -62,8 +62,8 @@
   </nav>
   <section class="sheet" id="settings" hidden><div>
     <h2>Réglages</h2>
-    <p class="small">L'identification du modèle et du prix passe par l'API Claude. Crée une clé sur <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> (console.anthropic.com → API Keys).</p>
-    <label for="key">Clé API Anthropic</label>
+    <p class="small">Avec un compte, l’IA de l’appli est incluse : pas besoin de clé. Si tu as ta propre clé <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Anthropic</a>, tu peux l’ajouter ici : elle sera utilisée à la place, sans limite par jour.</p>
+    <label for="key">Clé API Anthropic (facultatif)</label>
     <input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…">
     <p class="small">La clé est enregistrée uniquement dans ce navigateur et n'est envoyée qu'à api.anthropic.com.</p>
     <div id="setAccW" hidden><label>Compte</label>
@@ -84,7 +84,7 @@
   <section class="sheet" id="acct" hidden><div>
     <h2 id="acH">Créer un compte</h2>
     <div id="acOut">
-      <p class="small">Ton compteur, tes derniers scans et ta collection Autodex sont sauvegardés en ligne. Connecte-toi sur un autre téléphone pour tout retrouver.</p>
+      <p class="small">Avec un compte, l’IA identifie les voitures sans clé API. Ton compteur, tes derniers scans et ta collection Autodex sont aussi sauvegardés en ligne : connecte-toi sur un autre téléphone pour tout retrouver.</p>
       <div class="seg" role="group" aria-label="Choix"><button type="button" id="acSu" aria-selected="true">Créer un compte</button><button type="button" id="acSi" aria-selected="false">Se connecter</button></div>
       <form id="acF" novalidate>
         <label for="acE">Adresse email</label>
@@ -108,18 +108,18 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js" defer></script>
-<script src="a.js?v=18" defer></script>
-<script src="b.js?v=19" defer></script>
+<script src="a.js?v=19" defer></script>
+<script src="b.js?v=20" defer></script>
 <script src="e.js?v=12" defer></script>
 <script src="m.js?v=12" defer></script>
 <script src="g.js?v=13" defer></script>
-<script src="c.js?v=14" defer></script>
-<script src="d.js?v=19" defer></script>
+<script src="c.js?v=15" defer></script>
+<script src="d.js?v=20" defer></script>
 <script src="p.js?v=12" defer></script>
-<script src="h.js?v=19" defer></script>
+<script src="h.js?v=20" defer></script>
 <script src="k.js?v=18" defer></script>
 <script src="s.js?v=19" defer></script>
 <script src="x.js?v=18" defer></script>
-<script src="u.js?v=2" defer></script>
+<script src="u.js?v=3" defer></script>
 </body>
 </html>
