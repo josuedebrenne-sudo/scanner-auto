@@ -1,6 +1,6 @@
 // Compte : email + mot de passe, sauvegarde en ligne de la progression (compteur, derniers scans, Autodex).
 (()=>{
-const CFG=window.SB_CFG||{u:'',k:''};
+const CFG=window.SB_CFG||{u:'https://kwflarlogxrpoyimnarp.supabase.co',k:'sb_publishable_MuGRuS8E00U-zaTWBwVRgQ_ijjhpnvU'};
 const URL0=CFG.u,KEY0=CFG.k;
 const on=!!(URL0&&KEY0);
 const ST={get:k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}},set:(k,x)=>{try{x==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(x))}catch{}}};
